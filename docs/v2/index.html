@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>List of highest-grossing films — Snapshot v2 (redesigned)</title>
+<style>
+:root{--ink:#14161a;--muted:#5b6170;--line:#e3e6ec;--accent:#5b4bdb;--bg:#f3f4f8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+.topbar{display:flex;align-items:center;gap:14px;padding:14px 32px;background:#14161a;color:#fff}
+.brand{font-weight:800;letter-spacing:.3px}
+.brand span{color:#a99bff}
+.pill{margin-left:auto;font-size:12px;background:#2a2d36;padding:4px 10px;border-radius:999px;color:#cfd3dc}
+.app-shell{max-width:1060px;margin:28px auto;padding:0 24px}
+.hero h1{font-size:34px;line-height:1.15;margin:0 0 6px}
+.hero .kicker{color:var(--accent);font-weight:700;text-transform:uppercase;font-size:12px;letter-spacing:1px}
+.hero .sub{color:var(--muted);margin:0 0 20px}
+.article-body p{color:#2c3038}
+.panel{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 6px 24px rgba(20,22,26,.06);margin:24px 0;overflow:hidden}
+.panel-head{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;align-items:baseline;gap:10px}
+.panel-head h2{margin:0;font-size:20px}
+.panel-head .meta{color:var(--muted);font-size:13px}
+.scroll-x{overflow-x:auto}
+table.data-grid{width:100%;border-collapse:separate;border-spacing:0}
+table.data-grid caption{caption-side:bottom;text-align:left;padding:10px 20px;color:var(--muted);font-size:13px}
+table.data-grid thead th{position:sticky;top:0;background:#fafbfd;text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);padding:10px 20px;border-bottom:1px solid var(--line)}
+table.data-grid td{padding:11px 20px;border-bottom:1px solid var(--line)}
+table.data-grid tbody tr:hover{background:#f7f6ff}
+td.col-title a{color:var(--ink);font-weight:600;text-decoration:none}
+td.col-title a:hover{color:var(--accent)}
+.still-running{display:inline-block;margin-left:6px;font-size:11px;color:#0a7a3d;background:#e3f8ec;border-radius:6px;padding:0 6px}
+.fn{font-size:11px;color:var(--accent);margin-right:4px;vertical-align:super}
+.muted{color:var(--muted)}
+.notes{font-size:13px;color:var(--muted)}
+.site-footer{margin:32px 0;font-size:12px;color:var(--muted)}
+.site-footer a,.article-body a{color:var(--accent)}
+</style>
+</head>
+<body>
+<nav class="topbar">
+  <div class="brand">Wiki<span>Lists</span></div>
+  <div class="pill">Static snapshot v2 · simulated redesign · demo copy</div>
+</nav>
+<div class="app-shell">
+<main class="article-body">
+  <header class="hero">
+    <div class="kicker">Film · Box office</div>
+    <h1>List of highest-grossing films</h1>
+    <p class="sub">Based on English Wikipedia</p>
+  </header>
+  <p>Films generate income from several revenue streams, including theatrical exhibition, home video, television broadcast rights, and merchandising. However, theatrical box-office earnings are the primary metric for trade publications in assessing the success of a film, mostly because of the availability of the data compared to sales figures for home video and broadcast rights, but also because of historical practice.</p>
+  <section class="panel" id="ranking">
+    <div class="panel-head"><h2>Highest-grossing films</h2><span class="meta">Top 15 · nominal US$</span></div>
+    <div class="panel-body">
+      <div class="scroll-x">
+        <table class="data-grid ranking-table" id="top-grossing">
+          <caption>† still playing in cinemas around the world</caption>
+          <thead>
+            <tr><th>Rank</th><th>Peak</th><th>Title</th><th>Worldwide box office</th><th>Year</th><th>Source</th></tr>
+          </thead>
+          <tbody>
+<tr class="film-row"><td class="col-rank">1</td><td class="col-peak muted">1</td><td class="col-title"><a href="https://en.wikipedia.org/wiki/Avengers:_Endgame">Avengers: Endgame</a><span class="still-running">†</span></td><td class="col-gross">$2,942,747,589</td><td class="col-year">2019</td><td class="col-src muted"><a href="#src-1">[1]</a></td></tr>
+<tr class="film-row"><td class="col-rank">2</td><td class="col-peak muted">1</td><td class="col-title"><a href="https://en.wikipedia.org/wiki/Avatar_(2009_film)">Avatar</a></td><td class="col-gross">$2,923,710,708</td><td class="col-year">2009</td><td class="col-src muted"><a href="#src-2">[2]</a></td></tr>
+<tr class="film-row"><td class="col-rank">3</td><td class="col-peak muted">3</td><td class="col-title"><a href="https://en.wikipedia.org/wiki/Spider-Man:_Brand_New_Day">Spider-Man: Brand New Day</a><span class="still-running">†</span></td><td class="col-gross">$2,523,911,242</td><td class="col-year">2026</td><td class="col-src muted"><a href="#src-3">[3]</a></td></tr>
+<tr class="film-row"><td class="col-rank">4</td><td class="col-peak muted">3</td><td class="col-title"><a href="https://en.wikipedia.org/wiki/Avatar:_The_Way_of_Water">Avatar: The Way of Water</a></td><td class="col-gross">$2,334,484,620</td><td class="col-year">2022</td><td class="col-src muted"><a href="#src-4">[4]</a></td></tr>
+<tr class="film-row"><td class="col-rank">5</td><td class="col-peak muted">1</td><td class="col-title"><a href="https://en.wikipedia.org/wiki/Titanic_(1997_film)">Titanic</a></td><td class="col-gross"><sup class="fn"><a href="#note-Titanic">T</a></sup>$2,257,906,828</td><td class="col-year">1997</td><td class="col-src muted"><a href="#src-5">[5]</a></td></tr>
+<tr class="film-row"><td class="col-rank">6</td><td class="col-peak muted">5</td><td class="col-title"><a href="https://en.wikipedia.org/wiki/Ne_Zha_2">Ne Zha 2</a></td><td class="col-gross"><sup class="fn"><a href="#note-Ne_Zha_2">NZ</a></sup>$2,217,758,382</td><td class="col-year">2025</td><td class="col-src muted"><a href="#src-6">[6]</a></td></tr>
+<tr class="film-row"><td class="col-rank">7</td><td class="col-peak muted">3</td><td class="col-title"><a href="https://en.wikipedia.org/wiki/Star_Wars:_The_Force_Awakens">Star Wars: The Force Awakens</a></td><td class="col-gross">$2,068,223,624</td><td class="col-year">2015</td><td class="col-src muted"><a href="#src-7">[7]</a></td></tr>
+<tr class="film-row"><td class="col-rank">8</td><td class="col-peak muted">4</td><td class="col-title"><a href="https://en.wikipedia.org/wiki/Avengers:_Infinity_War">Avengers: Infinity War</a></td><td class="col-gross">$2,048,359,754</td><td class="col-year">2018</td><td class="col-src muted"><a href="#src-8">[8]</a></td></tr>
+<tr class="film-row"><td class="col-rank">9</td><td class="col-peak muted">6</td><td class="col-title"><a href="https://en.wikipedia.org/wiki/Spider-Man:_No_Way_Home">Spider-Man: No Way Home</a></td><td class="col-gross"><sup class="fn"><a href="#note-Spider-Man">SM</a></sup>$1,922,598,800</td><td class="col-year">2021</td><td class="col-src muted"><a href="#src-9">[9]</a></td></tr>
+<tr class="film-row"><td class="col-rank">10</td><td class="col-peak muted">9</td><td class="col-title"><a href="https://en.wikipedia.org/wiki/Zootopia_2">Zootopia 2</a></td><td class="col-gross">$1,870,309,291</td><td class="col-year">2025</td><td class="col-src muted"><a href="#src-10">[10]</a></td></tr>
+<tr class="film-row"><td class="col-rank">11</td><td class="col-peak muted">11</td><td class="col-title"><a href="https://en.wikipedia.org/wiki/The_Odyssey_(2026_film)">The Odyssey</a><span class="still-running">†</span></td><td class="col-gross">$1,806,550,435</td><td class="col-year">2026</td><td class="col-src muted"><a href="#src-11">[11]</a></td></tr>
+<tr class="film-row"><td class="col-rank">12</td><td class="col-peak muted">8</td><td class="col-title"><a href="https://en.wikipedia.org/wiki/Inside_Out_2">Inside Out 2</a></td><td class="col-gross">$1,698,863,816</td><td class="col-year">2024</td><td class="col-src muted"><a href="#src-12">[12]</a></td></tr>
+<tr class="film-row"><td class="col-rank">13</td><td class="col-peak muted">3</td><td class="col-title"><a href="https://en.wikipedia.org/wiki/Jurassic_World">Jurassic World</a></td><td class="col-gross">$1,671,537,444</td><td class="col-year">2015</td><td class="col-src muted"><a href="#src-13">[13]</a></td></tr>
+<tr class="film-row"><td class="col-rank">14</td><td class="col-peak muted">7</td><td class="col-title"><a href="https://en.wikipedia.org/wiki/The_Lion_King_(2019_film)">The Lion King</a></td><td class="col-gross">$1,656,943,394</td><td class="col-year">2019</td><td class="col-src muted"><a href="#src-14">[14]</a></td></tr>
+<tr class="film-row"><td class="col-rank">15</td><td class="col-peak muted">3</td><td class="col-title"><a href="https://en.wikipedia.org/wiki/The_Avengers_(2012_film)">The Avengers</a></td><td class="col-gross">$1,518,815,515</td><td class="col-year">2012</td><td class="col-src muted"><a href="#src-15">[15]</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+  <p>With a worldwide box-office gross of over $2.9 billion, Avengers: Endgame is proclaimed to be the &quot;highest-grossing&quot; film, but such claims usually refer to theatrical revenues only and do not take into account home video and television income, which can form a significant portion of a film&#x27;s earnings.</p>
+  <section class="panel" id="inflation">
+    <div class="panel-head"><h2>Adjusted for inflation</h2><span class="meta">2025 US$</span></div>
+    <div class="panel-body">
+      <div class="scroll-x">
+        <table class="data-grid compact">
+          <thead><tr><th>Rank</th><th>Title</th><th>Worldwide gross (2025 $)</th><th>Year</th></tr></thead>
+          <tbody>
+<tr><td>1</td><td class="col-title">Gone with the Wind</td><td>$4,561,000,000</td><td>1939</td></tr>
+<tr><td>2</td><td class="col-title">Avatar</td><td>$4,157,000,000</td><td>2009</td></tr>
+<tr><td>3</td><td class="col-title">Titanic</td><td>$3,864,000,000</td><td>1997</td></tr>
+<tr><td>4</td><td class="col-title">Star Wars</td><td>$3,743,000,000</td><td>1977</td></tr>
+<tr><td>5</td><td class="col-title">Avengers: Endgame</td><td>$3,443,000,000</td><td>2019</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+  <ol class="notes">
+<li id="note-Titanic"><b>T</b> — The totals given for Titanic at Box Office Mojo and The Numbers are both incorrect. Prior to the 2023 re-release, the totals at both trackers were inflated above the true figure.</li>
+<li id="note-Ne_Zha_2"><b>NZ</b> — The worldwide total for Ne Zha 2 at Box Office Mojo is incorrect. The worldwide total is corrected by replacing Box Office Mojo&#x27;s erroneous gross for China, with one from a Chinese source.</li>
+<li id="note-Spider-Man"><b>SM</b> — The worldwide total for Spider-Man: No Way Home at Box Office Mojo is incorrect, due to an issue in the original gross. Totals are sourced to an archived version of Box Office Mojo prior to when the error was introduced.</li>
+  </ol>
+  <footer class="site-footer">Snapshot v2 of <a href="https://en.wikipedia.org/wiki/List_of_highest-grossing_films">“List of highest-grossing films”</a> from English Wikipedia, retrieved 2026-12-01. Text and data are available under the <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> license; this is a simplified static copy made for a university course demo (Scraping Arena) and is not affiliated with Wikipedia or the Wikimedia Foundation.</footer>
+</main>
+</div>
+</body>
+</html>

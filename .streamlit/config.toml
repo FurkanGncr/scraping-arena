@@ -1,0 +1,11 @@
+[theme]
+base = "light"
+primaryColor = "#3b5bdb"
+baseFontSize = 18
+baseRadius = "medium"
+
+[server]
+headless = true
+
+[browser]
+gatherUsageStats = false

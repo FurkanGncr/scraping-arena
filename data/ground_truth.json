@@ -1,0 +1,67 @@
+{
+  "source_url": "https://en.wikipedia.org/wiki/List_of_highest-grossing_films",
+  "retrieved": "2026-12-01",
+  "license": "CC BY-SA 4.0",
+  "rows": [
+    {
+      "rank": 1,
+      "title": "Avengers: Endgame",
+      "worldwide_gross": "$2,942,747,589",
+      "year": 2019
+    },
+    {
+      "rank": 2,
+      "title": "Avatar",
+      "worldwide_gross": "$2,923,710,708",
+      "year": 2009
+    },
+    {
+      "rank": 3,
+      "title": "Spider-Man: Brand New Day",
+      "worldwide_gross": "$2,523,911,242",
+      "year": 2026
+    },
+    {
+      "rank": 4,
+      "title": "Avatar: The Way of Water",
+      "worldwide_gross": "$2,334,484,620",
+      "year": 2022
+    },
+    {
+      "rank": 5,
+      "title": "Titanic",
+      "worldwide_gross": "$2,257,906,828",
+      "year": 1997
+    },
+    {
+      "rank": 6,
+      "title": "Ne Zha 2",
+      "worldwide_gross": "$2,217,758,382",
+      "year": 2025
+    },
+    {
+      "rank": 7,
+      "title": "Star Wars: The Force Awakens",
+      "worldwide_gross": "$2,068,223,624",
+      "year": 2015
+    },
+    {
+      "rank": 8,
+      "title": "Avengers: Infinity War",
+      "worldwide_gross": "$2,048,359,754",
+      "year": 2018
+    },
+    {
+      "rank": 9,
+      "title": "Spider-Man: No Way Home",
+      "worldwide_gross": "$1,922,598,800",
+      "year": 2021
+    },
+    {
+      "rank": 10,
+      "title": "Zootopia 2",
+      "worldwide_gross": "$1,870,309,291",
+      "year": 2025
+    }
+  ]
+}
