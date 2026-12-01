@@ -16,6 +16,7 @@
   - **Replay cache'ini doldurur** (`cache/replay/` altında 12 dosya olmalı)
 - [ ] Uygulamada her modu bir kez **Run all** ile çalıştırın, replay kayıtları en güncel olsun
 - [ ] **Ekran kaydı alın** (QuickTime / OBS / Win+G): Live → v1 → v2 akışının tamamı + Claude kapanışı. İnternet ve replay de çökerse son yedek bu
+- [ ] **Any URL** modunu bir kez deneyin (varsayılan örnek ve `https://books.toscrape.com`); iki LLM sütunu da ✓ vermeli. Classic ve Scrapling "Not applicable" der
 - [ ] Claude'da Firecrawl connector'ü açık. Ana prompt'u bir kez deneyin ve çıktının ekran görüntüsünü alın
 - [ ] Bilgisayar: bildirimler kapalı (Rahatsız Etmeyin), tarayıcı zoom %100–110, terminal font büyük
 
@@ -99,6 +100,17 @@
 
 ---
 
+## 3b) (İsteğe bağlı, ~1,5 dk) Hiç görmediğimiz bir sayfa: Any URL
+
+**Tıkla:** Mod **Any URL — LLM only** → URL: `https://books.toscrape.com` → Prompt: `List every book on this page with title, price and star rating` → **▶ Run all**.
+
+**Söyle:**
+> "Şimdiye kadar herkes aynı film tablosunu çekti. Peki hiç hazırlık yapmadığımız bir siteye gidersek? Classic ve Scrapling için yeni selector, yani yeni kod yazmamız gerekirdi; bu yüzden 'Not applicable' diyorlar. LLM yöntemleri ise sadece cümleyi okuyor: tablonun sütunlarını bile prompt belirliyor."
+
+**Ters giderse:** Bir sütun hata verirse mesajı okuyun; uygulama nedenini yazıyor (robots.txt, giriş gerekli, tarayıcı gerekli…). Varsayılan Wikipedia örneğine dönün.
+
+---
+
 ## 4) Claude + Firecrawl ajan kapanışı — 7:00 → 10:00
 
 **Tıkla:** 4. sekme (Claude, Firecrawl connector açık) → **ana prompt**'u yapıştır → gönder.
@@ -143,4 +155,5 @@ Sidebar → **Films to scrape: 50** → **Run all**. Classic ve Scrapling yine 1
 | Scrapling v2 başarısız | v1 → Scrapling → Run, sonra v2 |
 | Firecrawl "public URL required" | `.env` → `SNAPSHOT_BASE_URL`, uygulamayı yeniden başlat |
 | Ekran dar, tablolar sıkışık | Sidebar'ı kapat (`«`) ya da tarayıcı zoom %90 |
+| Any URL'de sütun hata verdi | Mesajı okuyun; varsayılan örneğe (tallest buildings) dönün |
 | Uygulama dondu | Terminalde `Ctrl+C`, `streamlit run app.py`; sonuçlar cache'te, Replay ile geri gelir |

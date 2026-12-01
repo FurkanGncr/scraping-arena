@@ -35,7 +35,12 @@ def default_prompt(n: int = 10) -> str:
 
 DEFAULT_PROMPT = default_prompt(10)
 FIELDS = ["rank", "title", "worldwide_gross", "year"]
-MODES = {"live": "Live — Wikipedia", "v1": "Snapshot v1 (original)", "v2": "Snapshot v2 (redesigned)"}
+MODES = {"live": "Live — Wikipedia", "v1": "Snapshot v1 (original)", "v2": "Snapshot v2 (redesigned)",
+         "any": "Any URL — LLM only"}
+ANY_MODE = "any"
+# Ready-to-run example for the free-form mode (any public page + any prompt works).
+ANY_EXAMPLE_URL = "https://en.wikipedia.org/wiki/List_of_tallest_buildings"
+ANY_EXAMPLE_PROMPT = "List the 10 tallest buildings with name, city, country and height in metres"
 LOCAL_PORT = int(os.getenv("LOCAL_SNAPSHOT_PORT", "8765"))
 CACHE_DIR = ROOT / "cache"
 
@@ -73,8 +78,19 @@ def friendly_error(exc: BaseException) -> str:
         return f"{name}: {msg} → {hint}"
     if isinstance(exc, (IndexError, KeyError)):
         return f"{name}: {msg or 'missing element'} → expected element/column not found on the page"
+    if isinstance(exc, requests.HTTPError) and exc.response is not None:     # a web page answered with an error
+        code = exc.response.status_code
+        host = urlparse(exc.response.url or "").hostname or ""
+        if code == 401 and any(api in host for api in ("openai.com", "firecrawl.dev")):
+            return f"{name}: API key rejected (401) → check the key in .env and restart the app"
+        hint = {401: "this page requires a login", 402: "payment required", 403: "the site refuses automated requests",
+                404: "page not found — check the URL", 429: "too many requests — wait a minute",
+                451: "unavailable for legal reasons"}.get(code, "the server returned an error")
+        return f"HTTP {code} → {hint}"
     if "AuthenticationError" in name or "401" in msg or "Unauthorized" in msg:
         return f"{name}: API key rejected (401) → check the key in .env and restart the app"
+    if isinstance(exc, PermissionError):                                       # robots.txt said no
+        return f"{msg} → we respect this and do not scrape the page"
     if isinstance(exc, requests.RequestException):
         return f"Network error ({name}): {msg[:200]}"
     return f"{name}: {msg[:300]}"
@@ -95,8 +111,9 @@ def redact(text: str | None) -> str | None:
 
 
 def run_timed(fn: Callable[[], ScrapeResult | list[dict]], polite_url: str | None = None,
-              precheck: Callable[[], object] | None = None) -> ScrapeResult:
-    """Run a scraper body, time it, turn exceptions into a readable failed result."""
+              precheck: Callable[[], object] | None = None, normalize: bool = True) -> ScrapeResult:
+    """Run a scraper body, time it, turn exceptions into a readable failed result.
+    normalize=False keeps free-form rows as they are (Any URL mode has no fixed film fields)."""
     start = time.perf_counter()
     try:
         if precheck:
@@ -105,7 +122,8 @@ def run_timed(fn: Callable[[], ScrapeResult | list[dict]], polite_url: str | Non
             check_robots(polite_url)
         out = fn()
         res = out if isinstance(out, ScrapeResult) else ScrapeResult(rows=out)
-        res.rows = normalize_rows(res.rows)
+        if normalize:
+            res.rows = normalize_rows(res.rows)
         res.ok = res.error is None and len(res.rows) > 0
         if not res.ok and not res.error:
             res.error = "No rows extracted (selectors matched nothing?)"
@@ -354,3 +372,142 @@ def load_replay(mode: str, method: str, n: int = 10) -> tuple[ScrapeResult, dict
 
 def key_status() -> dict[str, bool]:
     return {name: bool(os.getenv(name, "").strip()) for name in ("OPENAI_API_KEY", "FIRECRAWL_API_KEY")}
+
+
+# ----------------------------------------------------------------------------- Any URL mode
+def clean_url(url: str) -> str:
+    """Trim the URL and add a scheme if the user typed only 'example.com/page'
+    (http:// for this computer, e.g. the local snapshot server; https:// for everything else)."""
+    url = (url or "").strip()
+    if url and "://" not in url:
+        local = url.startswith(("localhost", "127.0.0.1", "0.0.0.0"))
+        url = ("http://" if local else "https://") + url
+    return url
+
+
+def check_url(url: str) -> None:
+    """Raise Skip with a readable message for anything that is not a usable web address."""
+    p = urlparse(url)
+    if p.scheme not in ("http", "https") or not p.hostname or "." not in p.hostname and p.hostname != "localhost":
+        raise Skip("Enter a full web address, e.g. https://en.wikipedia.org/wiki/List_of_tallest_buildings")
+
+
+_TEXTUAL = ("text/html", "application/xhtml", "text/plain", "application/json", "text/xml", "application/xml")
+
+
+def visible_text_len(html: str) -> int:
+    from bs4 import BeautifulSoup
+    soup = BeautifulSoup(html, "lxml")
+    for tag in soup(["script", "style", "noscript", "template"]):
+        tag.decompose()
+    return len(soup.get_text(" ", strip=True))
+
+
+def browser_get(url: str, reason: str = "the page is empty without JavaScript") -> str:
+    """Render the page in a real browser (Scrapling's StealthyFetcher) for JavaScript-only pages.
+    Uses Scrapling's own Chromium (`scrapling install`); if that is missing, the Chrome already
+    installed on the computer. Bot challenges are NOT solved on purpose (solve_cloudflare=False)
+    and we keep our honest User-Agent."""
+    from scrapling.fetchers import StealthyFetcher
+    missing = ("Executable doesn't exist", "playwright install", "patchright install", "BrowserType.launch",
+               "chrome not found", "Chromium distribution", "is not found at")
+    throttle(url)
+    page, last = None, None
+    for real_chrome in (False, True):
+        try:
+            page = StealthyFetcher.fetch(url, headless=True, network_idle=True, timeout=45_000,
+                                         useragent=USER_AGENT, google_search=False, solve_cloudflare=False,
+                                         real_chrome=real_chrome)
+            break
+        except Exception as exc:  # noqa: BLE001
+            last = exc
+            if not any(k.lower() in str(exc).lower() for k in missing):
+                raise
+    if page is None:
+        raise RuntimeError(f"This page needs a real browser ({reason}). Install Google Chrome, or run "
+                           "`scrapling install` once in the terminal, then try again.") from last
+    if page.status >= 400:
+        raise RuntimeError(f"HTTP {page.status} even in a real browser → the site blocks automated access")
+    return str(page.html_content)
+
+
+def fetch_page(url: str) -> tuple[str, str]:
+    """Download a page for an LLM. Static HTTP first (fast, polite); a real browser only when the
+    page is empty without JavaScript or the server refuses plain requests. Returns (html, how)."""
+    try:
+        r = polite_get(url)
+    except requests.HTTPError as exc:
+        code = exc.response.status_code if exc.response is not None else 0
+        if code not in (403, 406, 429, 503):        # login / not found / legal: a browser will not help
+            raise
+        why = f"a plain request got HTTP {code}"
+        return browser_get(url, why), f"real browser ({why})"
+    ctype = r.headers.get("content-type", "").lower()
+    if ctype and not ctype.startswith(_TEXTUAL):
+        raise ValueError(f"Not a web page (content-type: {ctype.split(';')[0]}) → give the URL of an HTML page")
+    html = r.text
+    if ctype.startswith(("text/html", "application/xhtml")):
+        chars = visible_text_len(html)
+        if chars < 400:
+            try:
+                return browser_get(url), "real browser (the page is empty without JavaScript)"
+            except RuntimeError:
+                if chars < 50:                       # nothing to work with → explain what is missing
+                    raise
+                return html, "static HTTP (short page; no browser available to render JavaScript)"
+    return html, "static HTTP"
+
+
+def _flatten(record: dict, prefix: str = "") -> dict:
+    out = {}
+    for k, v in record.items():
+        key = f"{prefix}{k}"
+        if isinstance(v, dict):
+            out.update(_flatten(v, key + "."))
+        elif isinstance(v, list):
+            if all(not isinstance(x, (dict, list)) for x in v):
+                out[key] = ", ".join("" if x is None else str(x) for x in v)
+            else:
+                out[key] = json.dumps(v, ensure_ascii=False)[:200]
+        else:
+            out[key] = "" if v is None else str(v)
+    return out
+
+
+def rows_from_json(obj, max_rows: int = 500) -> list[dict]:
+    """Turn whatever JSON an LLM returned into table rows.
+    Picks the shallowest list of objects (widest one if several), e.g. {"products": [{...}, ...]}.
+    Falls back to a single row (flat object), a 'value' column (list of plain values) or nothing ("NA")."""
+    if isinstance(obj, str):
+        try:
+            obj = json.loads(obj)
+        except ValueError:
+            s = obj.strip()
+            return [] if s.upper() in ("", "NA", "N/A", "NONE", "NULL") else [{"value": s}]
+    level = [obj]
+    for _ in range(5):                                   # breadth-first, max 5 levels deep
+        lists = [v for v in level if isinstance(v, list) and v and all(isinstance(x, dict) for x in v)]
+        if lists:
+            best = max(lists, key=len)
+            return [_flatten(x) for x in best[:max_rows]]
+        nxt = []
+        for v in level:
+            if isinstance(v, dict):
+                nxt.extend(v.values())
+            elif isinstance(v, list):
+                nxt.extend(v)
+        level = nxt
+        if not level:
+            break
+    if isinstance(obj, dict):
+        inner = [v for v in obj.values() if isinstance(v, list) and v]
+        if len(obj) == 1 and inner:                      # {"items": ["a", "b"]}
+            return [{"value": "" if x is None else str(x)} for x in inner[0][:max_rows]]
+        flat = _flatten(obj)
+        if not flat or all(str(v).strip().upper() in ("", "NA", "N/A", "NONE", "NULL") for v in flat.values()):
+            return []
+        return [flat]
+    if isinstance(obj, list):
+        vals = [x for x in obj if x not in (None, "")]
+        return [{"value": str(x)} for x in vals[:max_rows]]
+    return [] if obj in (None, "") else [{"value": str(obj)}]

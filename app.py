@@ -11,9 +11,9 @@ import pandas as pd
 import streamlit as st
 
 from scrapers import classic, firecrawl_scraper, scrapegraph_scraper, scrapling_scraper
-from scrapers.common import (TOP_N, TOP_N_CHOICES, default_prompt, MODES, ScrapeResult, compare_to_truth, default_url,
-                             is_public, key_status, load_replay, save_replay, snapshot_base_url,
-                             wrong_fields)
+from scrapers.common import (ANY_EXAMPLE_PROMPT, ANY_EXAMPLE_URL, ANY_MODE, TOP_N, TOP_N_CHOICES, clean_url,
+                             default_prompt, MODES, ScrapeResult, compare_to_truth, default_url, is_public,
+                             key_status, load_replay, save_replay, snapshot_base_url, wrong_fields)
 
 METHODS = {
     "classic":     ("Classic",       "requests + BeautifulSoup · hand-written selectors", classic),
@@ -23,6 +23,9 @@ METHODS = {
 }
 
 LLM_METHODS = {"scrapegraph", "firecrawl"}
+NOT_APPLICABLE = ("Not applicable in Any URL mode — fixed selectors only fit the film table. "
+                  "A new website means writing new selectors (new code).")
+MAX_SHOWN_ROWS = 100
 
 st.set_page_config(page_title="Scraping Arena", page_icon="🕷️", layout="wide")
 st.markdown("""
@@ -63,22 +66,39 @@ ss.setdefault("mode", "live")
 with st.sidebar:
     st.header("Target")
     mode = st.radio("Mode", list(MODES), format_func=MODES.get, key="mode")
+    any_mode = mode == ANY_MODE
     if ss.get("_url_mode") != mode:                # mode changed → refill the URL box
-        ss["url"] = default_url(mode)
+        if ss.get("_url_mode") == ANY_MODE:
+            ss["_any_url_saved"] = ss.get("url", ANY_EXAMPLE_URL)
+        ss["url"] = ss.get("_any_url_saved", ANY_EXAMPLE_URL) if any_mode else default_url(mode)
         ss["_url_mode"] = mode
-    url = st.text_input("Target URL", key="url")
-    top_n = st.segmented_control("Films to scrape", TOP_N_CHOICES, default=TOP_N, key="top_n", required=True) or TOP_N
-    # keep the prompt in sync with N, unless the user typed their own prompt
-    if ss.get("_prompt_n") != top_n:
-        if ss.get("prompt") in (None, default_prompt(ss.get("_prompt_n") or TOP_N)):
-            ss["prompt"] = default_prompt(top_n)
-        ss["_prompt_n"] = top_n
-    prompt = st.text_area(
-        "Prompt (LLM methods only)", key="prompt", height=110,
-        help="Only ScrapeGraphAI and Firecrawl read the prompt — Classic and Scrapling use fixed "
-             "selectors and always return the top N rows.\n\nOn the big live page, name the table and "
-             "the column, e.g.: From the main 'Highest-grossing films' ranking table only, list the films "
-             "whose worldwide gross is above $1,500,000,000, in rank order.")
+    url = clean_url(st.text_input("Target URL", key="url",   # trims spaces, adds https:// if missing
+                                  help="Any public web page in 'Any URL' mode." if any_mode else None))
+    if any_mode:
+        top_n = TOP_N                              # not used: the prompt decides how many rows
+        ss.setdefault("_prompt_any_saved", ANY_EXAMPLE_PROMPT)
+        ss["prompt_any"] = ss.get("prompt_any", ss["_prompt_any_saved"])
+        prompt = st.text_area(
+            "Prompt — what to extract", key="prompt_any", height=130,
+            help="Say which data you want and which fields, e.g. 'List every product with name, price and "
+                 "rating'. The table columns come from your prompt. Only the LLM methods run in this mode.")
+        ss["_prompt_any_saved"] = prompt
+    else:
+        top_n = st.segmented_control("Films to scrape", TOP_N_CHOICES, default=TOP_N, key="top_n", required=True) or TOP_N
+        # keep the prompt in sync with N, unless the user typed their own prompt
+        if ss.get("_prompt_n") != top_n:
+            if ss.get("prompt") in (None, default_prompt(ss.get("_prompt_n") or TOP_N)):
+                ss["prompt"] = default_prompt(top_n)
+            ss["_prompt_n"] = top_n
+        if "prompt" not in ss:                     # widget state is dropped while Any URL mode is shown
+            ss["prompt"] = ss.get("_prompt_film_saved") or default_prompt(top_n)
+        prompt = st.text_area(
+            "Prompt (LLM methods only)", key="prompt", height=110,
+            help="Only ScrapeGraphAI and Firecrawl read the prompt — Classic and Scrapling use fixed "
+                 "selectors and always return the top N rows.\n\nOn the big live page, name the table and "
+                 "the column, e.g.: From the main 'Highest-grossing films' ranking table only, list the films "
+                 "whose worldwide gross is above $1,500,000,000, in rank order.")
+        ss["_prompt_film_saved"] = prompt
 
     st.header("Status")
     keys = key_status()
@@ -109,7 +129,10 @@ st.markdown(f"<h1>{title_html}</h1>", unsafe_allow_html=True)
 st.markdown(f"**{MODES[mode]}** · <a href='{html.escape(url)}' target='_blank'>{html.escape(url)}</a>",
             unsafe_allow_html=True)
 
-if mode != "live" and not is_public(url):
+if any_mode:
+    st.info("**Any URL mode** — give any public page and say in the prompt what you want. Only the LLM methods "
+            "run; the table columns come from your prompt. No ground truth, nothing saved to replay.", icon="🧭")
+elif mode != "live" and not is_public(url):
     st.warning("Snapshot URL is local (127.0.0.1) — Firecrawl needs a public URL. "
                "Set `SNAPSHOT_BASE_URL` in `.env` to your GitHub Pages address.", icon="⚠️")
 
@@ -123,6 +146,9 @@ COLUMN_LABELS = {"rank": "\\#", "title": "Title", "worldwide_gross": "Worldwide 
 
 def render_result(box, key: str, res: ScrapeResult | None, meta: dict | None) -> None:
     with box.container():
+        if any_mode and (key not in LLM_METHODS or res is not None):
+            render_any(key, res, meta)
+            return
         if res is None:
             st.markdown('<div class="badge idle">Not run yet</div>', unsafe_allow_html=True)
             return
@@ -187,12 +213,49 @@ def render_result(box, key: str, res: ScrapeResult | None, meta: dict | None) ->
                 st.code(res.raw_preview, language="text")
 
 
+def render_any(key: str, res: ScrapeResult | None, meta: dict | None) -> None:
+    """Any URL mode: free-form columns, no ground truth."""
+    if key not in LLM_METHODS:
+        st.markdown('<div class="badge skip">— Not applicable</div>', unsafe_allow_html=True)
+        st.markdown(f'<div class="skipmsg">{html.escape(NOT_APPLICABLE)}</div>', unsafe_allow_html=True)
+        return
+    if res.skipped:
+        st.markdown('<div class="badge skip">⚠ Skipped</div>', unsafe_allow_html=True)
+        st.markdown(f'<div class="skipmsg">{html.escape(res.error or "")}</div>', unsafe_allow_html=True)
+        return
+    badge = '<div class="badge ok">✓ Success</div>' if res.ok else '<div class="badge fail">✗ Failed</div>'
+    st.markdown(badge, unsafe_allow_html=True)
+    parts = [f"⏱ <b>{res.duration_s:.2f} s</b>", f"{len(res.rows)} rows"]
+    if res.cost_note:
+        parts.append(f"💰 {html.escape(res.cost_note)}")
+    st.markdown(f'<div class="metrics">{" · ".join(parts)}</div>', unsafe_allow_html=True)
+    if res.error:
+        st.markdown(f'<div class="err">{html.escape(res.error)}</div>', unsafe_allow_html=True)
+    if res.rows:
+        df = pd.DataFrame(res.rows[:MAX_SHOWN_ROWS]).fillna("").astype(str)
+        df = df.apply(lambda col: col.str.replace("$", "\\$", regex=False))     # no LaTeX in st.table
+        df.columns = [str(c).replace("$", "\\$") for c in df.columns]
+        st.table(df, hide_index=True, border="horizontal")
+        if len(res.rows) > MAX_SHOWN_ROWS:
+            st.caption(f"Showing the first {MAX_SHOWN_ROWS} of {len(res.rows)} rows.")
+    for line in res.info:
+        st.markdown(f'<div class="info">• {html.escape(line)}</div>', unsafe_allow_html=True)
+    if res.raw_preview:
+        with st.expander("Raw output / traceback"):
+            st.code(res.raw_preview, language="text")
+
+
 def code_for(module) -> str:
-    return "\n\n".join(textwrap.dedent(inspect.getsource(fn)) for fn in module.SHOW_CODE)
+    fns = getattr(module, "ANY_SHOW_CODE", module.SHOW_CODE) if any_mode else module.SHOW_CODE
+    return "\n\n".join(textwrap.dedent(inspect.getsource(fn)) for fn in fns)
 
 
 def execute(key: str) -> tuple[ScrapeResult, dict]:
     mod = METHODS[key][2]
+    if any_mode:                                   # free-form run: never written to the replay backup
+        if key not in LLM_METHODS:
+            return ScrapeResult(skipped=True, error=NOT_APPLICABLE), {}
+        return mod.scrape_any(url, prompt), {"replay": False}
     res = mod.scrape(url, mode, prompt, top_n=top_n)
     if key not in LLM_METHODS or prompt.strip() == default_prompt(top_n):   # replay = backup of the standard demo
         save_replay(mode, key, url, res, top_n)
@@ -200,6 +263,8 @@ def execute(key: str) -> tuple[ScrapeResult, dict]:
 
 
 def from_replay(key: str) -> tuple[ScrapeResult, dict]:
+    if any_mode:
+        return ScrapeResult(skipped=True, error="Replay is not available in Any URL mode (needs the network)."), {}
     hit = load_replay(mode, key, top_n)
     if hit is None:
         return ScrapeResult(skipped=True, error="No recording for this mode yet — run it once online."), {}
@@ -221,12 +286,16 @@ for col, (key, (name, sub, module)) in zip(cols, METHODS.items()):
 
 to_run = [k for k in METHODS if run_all or run_one[k]]
 
+
+def result_key(key: str) -> tuple:
+    return (mode, key, url, prompt.strip()) if any_mode else (mode, key, top_n)
+
 for key in METHODS:                       # paint previous results (or "running…")
     if key in to_run:
         with boxes[key].container():
             st.markdown('<div class="badge run">⏳ Running…</div>', unsafe_allow_html=True)
     else:
-        render_result(boxes[key], key, *ss["results"].get((mode, key, top_n), (None, None)))
+        render_result(boxes[key], key, *ss["results"].get(result_key(key), (None, None)))
 
 if to_run:
     worker = from_replay if replay else execute
@@ -235,7 +304,7 @@ if to_run:
         for fut in as_completed(futures):            # each column fills in as soon as it finishes
             k = futures[fut]
             res, meta = fut.result()
-            ss["results"][(mode, k, top_n)] = (res, meta)
+            ss["results"][result_key(k)] = (res, meta)
             render_result(boxes[k], k, res, meta)
     if ss.get("_mem_count") != scrapling_scraper.memory_count():
         ss["_mem_count"] = scrapling_scraper.memory_count()

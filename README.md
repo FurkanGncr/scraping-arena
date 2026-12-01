@@ -23,10 +23,11 @@ Demonun asıl anı: Sayfanın **yeniden tasarlanmış** halinde (Snapshot v2) Cl
 7. [Scrapling hafızası: nerede, nasıl sıfırlanır, nasıl öğretilir](#7-scrapling-hafızası)
 8. [Kendi klasik kodunuzu nasıl eklersiniz](#8-kendi-klasik-kodunuzu-nasıl-eklersiniz)
 9. [Replay modu (sahne yedeği)](#9-replay-modu)
-10. [Wikipedia kuralları ve lisans](#10-wikipedia-kuralları-ve-lisans)
-11. [Bonus: Scrapling MCP sunucusunu Claude Desktop'a eklemek](#11-bonus-scrapling-mcp-sunucusu)
-12. [Sorun giderme](#12-sorun-giderme)
-13. [Proje yapısı](#13-proje-yapısı)
+10. [Any URL modu (herhangi bir sayfa, sadece LLM yöntemleri)](#10-any-url-modu)
+11. [Wikipedia kuralları ve lisans](#11-wikipedia-kuralları-ve-lisans)
+12. [Bonus: Scrapling MCP sunucusunu Claude Desktop'a eklemek](#12-bonus-scrapling-mcp-sunucusu)
+13. [Sorun giderme](#13-sorun-giderme)
+14. [Proje yapısı](#14-proje-yapısı)
 
 ---
 
@@ -83,7 +84,7 @@ copy .env.example .env
 
 **Hayır.** Dört yöntemin hiçbiri tarayıcı açmıyor:
 - Scrapling'in basit `Fetcher`'ı (curl_cffi) Wikipedia için yeterli.
-- ScrapeGraphAI'a HTML'i biz veriyoruz (bkz. bölüm 10).
+- ScrapeGraphAI'a HTML'i biz veriyoruz (bkz. bölüm 11).
 - Firecrawl tarayıcıyı kendi sunucularında çalıştırıyor.
 
 Yalnızca isteğe bağlı olarak Scrapling'in tarayıcılı fetcher'larını (`StealthyFetcher`) ya da MCP sunucusunun tarayıcı araçlarını denemek isterseniz şunu çalıştırın:
@@ -298,7 +299,43 @@ Kendi `requests`/`BeautifulSoup` scraper'ınızı taşımak için yalnızca **`s
 
 ---
 
-## 10. Wikipedia kuralları ve lisans
+## 10. Any URL modu
+
+Film karşılaştırması dört yöntemi **aynı görevde** ölçer, bu yüzden LLM yöntemleri sabit bir film şemasına bağlıdır. LLM'lerin asıl gücü olan esnekliği göstermek için sidebar'da dördüncü bir mod var: **Any URL — LLM only**.
+
+- **URL:** herhangi bir herkese açık sayfa. `https://` yazmazsanız eklenir.
+- **Prompt:** ne istediğinizi ve hangi alanları istediğinizi yazın, ör. *"List every book on this page with title, price and star rating"*. Tablonun sütunları prompt'tan oluşur; şema yoktur.
+- **Classic ve Scrapling:** "Not applicable" gösterir. Sabit selector'lar sadece film tablosuna uyar; yeni bir site, yeni selector (yeni kod) demektir. Demodaki mesaj da tam olarak bu.
+- Bu modun sonuçları **replay'e kaydedilmez** ve doğruluk puanı gösterilmez. Film demosunun yedekleri ve puanları etkilenmez.
+
+Hazır örnekler:
+
+| URL | Prompt |
+|---|---|
+| `https://en.wikipedia.org/wiki/List_of_tallest_buildings` (varsayılan) | List the 10 tallest buildings with name, city, country and height in metres |
+| `https://books.toscrape.com` (scraping pratiği için yapılmış site) | List every book on this page with title, price and star rating |
+
+**Sayfa nasıl çekilir?**
+- **ScrapeGraphAI:** önce normal HTTP isteği (robots.txt kontrolü, kendini tanıtan User-Agent, saniyede en fazla bir istek). Sayfa JavaScript olmadan boş geliyorsa ya da sunucu düz isteği reddediyorsa (403/406/429/503) aynı sayfa **gerçek bir tarayıcıda** (Scrapling `StealthyFetcher`) açılır. Önce Scrapling'in kendi Chromium'u denenir (`scrapling install`), yoksa bilgisayarda kurulu **Google Chrome** kullanılır. Bot doğrulamaları bilerek **çözülmez** (`solve_cloudflare=False`).
+- **Firecrawl:** sayfayı kendi bulut sunucularında açar (JavaScript dahil). Sadece herkese açık URL'lerde çalışır. robots.txt yine bizim tarafımızda kontrol edilir.
+
+**Hangi sayfalarda çalışmaz?** Hiçbir araç her sayfada çalışmaz. Bu durumlarda uygulama çökmez, sütunda nedenini yazar:
+
+| Durum | Mesaj |
+|---|---|
+| robots.txt sayfayı yasaklıyor | "robots.txt disallows … → we respect this and do not scrape the page" |
+| Giriş gerektiren sayfa (401) | "HTTP 401 → this page requires a login" |
+| Sayfa yok (404) | "HTTP 404 → page not found — check the URL" |
+| PDF, resim vb. | "Not a web page (content-type: …)" |
+| Ağır bot koruması | "HTTP 403 even in a real browser → the site blocks automated access" |
+| JavaScript sayfası ama tarayıcı yok | "Install Google Chrome, or run `scrapling install` …" |
+| LLM prompt'a uyan veri bulamadı | "found nothing matching the prompt … Name the data more precisely" |
+
+İpucu: Büyük sayfalarda hangi tabloyu ya da bölümü istediğinizi prompt'ta adıyla söyleyin. Çok büyük sayfalarda Firecrawl girdiyi kırpabilir (sütunda "Firecrawl warning" görünür).
+
+---
+
+## 11. Wikipedia kuralları ve lisans
 
 - **User-Agent:** `ScrapingArenaDemo/1.0 (university course demo; python-requests)`. Classic, Scrapling (`stealthy_headers=False, impersonate=None`) ve ScrapeGraphAI'ın indirmesi bu UA ile yapılır. Scrapling'in varsayılan "tarayıcı taklidi" başlıklarını bilerek kapattık.
 - **robots.txt** her istekten önce kontrol edilir (`urllib.robotparser`). Aynı host'a istekler arasında en az 1 sn beklenir. "Run all" live modda Wikipedia'ya bizden yalnızca 3 istek gönderir.
@@ -308,7 +345,7 @@ Kendi `requests`/`BeautifulSoup` scraper'ınızı taşımak için yalnızca **`s
 
 ---
 
-## 11. Bonus: Scrapling MCP sunucusu
+## 12. Bonus: Scrapling MCP sunucusu
 
 Scrapling'in yerleşik bir MCP sunucusu var (`scrapling mcp`, varsayılan stdio). Claude Desktop'a eklemek için:
 
@@ -341,7 +378,7 @@ Scrapling'in yerleşik bir MCP sunucusu var (`scrapling mcp`, varsayılan stdio)
 
 ---
 
-## 12. Sorun giderme
+## 13. Sorun giderme
 
 | Belirti | Çözüm |
 |---|---|
@@ -353,11 +390,13 @@ Scrapling'in yerleşik bir MCP sunucusu var (`scrapling mcp`, varsayılan stdio)
 | `pip install` hata veriyor (Windows) | Python 3.12 kullanın. `lxml` için en güncel pip: `python -m pip install -U pip`. |
 | Uygulama açılmıyor / beyaz ekran | Terminalde hata var mı bakın. `streamlit run app.py --server.port 8502` ile başka port deneyin. |
 | Sahnede internet yok | Sidebar → **Replay mode**. Önceden `check_all.py` ile cache'i doldurun. |
+| Any URL: "needs a real browser" | Sayfa JavaScript ile yükleniyor. Google Chrome kurun ya da bir kez `scrapling install` çalıştırın. |
+| Any URL: tablo boş / yanlış alanlar | Prompt'ta istediğiniz bölümü ve alanları açıkça yazın (ör. "the main table of …, with name and price"). |
 | Anahtar ✗ görünüyor ama `.env`'e yazdım | Dosyayı kaydettiğinizden emin olun, uygulamayı yeniden başlatın. Satır `OPENAI_API_KEY=sk-...` biçiminde olmalı (tırnaksız, boşluksuz). |
 
 ---
 
-## 13. Proje yapısı
+## 14. Proje yapısı
 
 ```
 scraping-arena/

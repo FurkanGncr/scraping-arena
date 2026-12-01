@@ -17,7 +17,10 @@ import os
 from pydantic import BaseModel
 from scrapegraphai.graphs import SmartScraperGraph
 
-from .common import default_prompt, ScrapeResult, Skip, polite_get, run_timed
+import json
+
+from .common import (check_url, default_prompt, fetch_page, polite_get, rows_from_json, run_timed,
+                     ScrapeResult, Skip)
 
 # ScrapeGraphAI logs provider errors verbatim (they can contain key fragments); we report
 # errors ourselves, redacted, in the UI column instead.
@@ -84,3 +87,42 @@ def scrape(url: str, mode: str, prompt: str | None = None, top_n: int = 10) -> S
         return res
 
     return run_timed(body, polite_url=url, precheck=llm_config)
+
+
+# ----------------------------------------------------------------------------- Any URL mode
+def extract_any(html: str, prompt: str):
+    """Free-form: no schema, the prompt alone decides which fields come back."""
+    graph = SmartScraperGraph(
+        prompt=prompt,
+        source=html,
+        config={"llm": llm_config(), "force": True, "verbose": False},
+    )
+    return graph.run(), graph.get_execution_info()   # → e.g. {"buildings": [{"name": ..., ...}]}
+
+
+ANY_SHOW_CODE = [extract_any]
+
+
+def scrape_any(url: str, prompt: str) -> ScrapeResult:
+    prompt = (prompt or "").strip()
+
+    def precheck():
+        check_url(url)
+        if not prompt:
+            raise Skip("Write a prompt that says which data you want from this page.")
+        llm_config()
+
+    def body() -> ScrapeResult:
+        html, how = fetch_page(url)
+        answer, info = extract_any(html, prompt)
+        rows = rows_from_json(answer)
+        res = ScrapeResult(rows=rows, cost_note=_cost_note(info))
+        res.info.append(f"Model: {os.getenv('SCRAPEGRAPH_MODEL', 'openai/gpt-4o-mini')}")
+        res.info.append(f"Page: {how} · {len(html)/1024:,.0f} KB of HTML → markdown → LLM")
+        res.raw_preview = json.dumps(answer, ensure_ascii=False, indent=1, default=str)[:1500]
+        if not rows:
+            res.error = ("The LLM found nothing matching the prompt on this page (answer: NA). "
+                         "Name the data more precisely, e.g. 'the table of …'.")
+        return res
+
+    return run_timed(body, polite_url=url, precheck=precheck, normalize=False)
