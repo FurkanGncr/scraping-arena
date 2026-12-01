@@ -258,10 +258,10 @@ def format_gross(n: int | None) -> str | None:
     return f"${n:,}" if n is not None else None
 
 
-def normalize_rows(rows: list[dict], top_n: int = TOP_N) -> list[dict]:
+def normalize_rows(rows: list[dict], top_n: int | None = None) -> list[dict]:
     """Bring every method's output into the same shape: rank, title, worldwide_gross, year."""
     out = []
-    for r in rows[:top_n]:
+    for r in rows[:top_n]:  # None = keep everything the method returned
         if not isinstance(r, dict):
             continue
         out.append({

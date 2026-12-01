@@ -19,6 +19,9 @@ SCHEMA = {
     "properties": {
         "films": {
             "type": "array",
+            # Without this, Firecrawl fills the array with the whole table and ignores the prompt.
+            "description": "Only the films that satisfy the user's request in the prompt "
+                           "(it may be a single film), in the order requested.",
             "items": {
                 "type": "object",
                 "properties": {

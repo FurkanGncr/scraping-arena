@@ -22,6 +22,8 @@ METHODS = {
     "firecrawl":   ("Firecrawl",     "cloud API · JSON extraction",                        firecrawl_scraper),
 }
 
+LLM_METHODS = {"scrapegraph", "firecrawl"}
+
 st.set_page_config(page_title="Scraping Arena", page_icon="🕷️", layout="wide")
 st.markdown("""
 <style>
@@ -126,7 +128,11 @@ def render_result(box, key: str, res: ScrapeResult | None, meta: dict | None) ->
         if meta and meta.get("replay"):
             st.caption(f"REPLAY · recorded {meta['recorded_at']}")
 
-        if mode != "live":
+        custom = key in LLM_METHODS and prompt.strip() != DEFAULT_PROMPT
+        if custom:
+            flags = []
+            st.markdown('<div class="acc na">Custom prompt — ground truth n/a</div>', unsafe_allow_html=True)
+        elif mode != "live":
             flags, correct, total = compare_to_truth(res.rows)
             cls = "good" if correct == total else "bad"
             st.markdown(f'<div class="acc {cls}">{correct}/{total} correct</div>', unsafe_allow_html=True,
@@ -143,7 +149,7 @@ def render_result(box, key: str, res: ScrapeResult | None, meta: dict | None) ->
             # readable in a quarter-width column on a projector.
             df = pd.DataFrame(res.rows).astype(str).replace({"None": "—"})
             bad = {}
-            if mode != "live":
+            if mode != "live" and not custom:
                 df.insert(0, "✓", ["✓" if f else "✗" for f in flags] + ["✗"] * (len(df) - len(flags)))
                 bad = {i: wrong_fields(r, i) for i, r in enumerate(res.rows)}
 
@@ -169,7 +175,8 @@ def code_for(module) -> str:
 def execute(key: str) -> tuple[ScrapeResult, dict]:
     mod = METHODS[key][2]
     res = mod.scrape(url, mode, prompt)
-    save_replay(mode, key, url, res)
+    if key not in LLM_METHODS or prompt.strip() == DEFAULT_PROMPT:   # replay = backup of the standard demo
+        save_replay(mode, key, url, res)
     return res, {"replay": False}
 
 
