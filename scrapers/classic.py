@@ -1,15 +1,15 @@
 """
 CLASSIC — requests + BeautifulSoup with hand-written CSS selectors.
 
-┌─ HOW TO DROP IN ENES'S OLD SCRAPER ───────────────────────────────────────────┐
-│ Only `extract_rows(html)` needs to change. Paste the old parsing code into it │
+┌─ HOW TO DROP IN YOUR OWN SCRAPER ─────────────────────────────────────────────┐
+│ Only `extract_rows(html)` needs to change. Paste your parsing code into it    │
 │ and make it return a list of dicts with these keys (strings are fine, the     │
 │ app cleans "$", commas, "†", footnote marks for you):                         │
 │     {"rank": ..., "title": ..., "worldwide_gross": ..., "year": ...}          │
 │ Return ALL rows of the table — the app keeps the first N (10/25/50).          │
 │ Don't catch exceptions — if the page changed, let it crash; the app shows     │
 │ the error nicely in the Classic column.                                       │
-│ If the old code also does its own `requests.get(...)`, delete that part:      │
+│ If your code also does its own `requests.get(...)`, delete that part:         │
 │ `fetch_html(url)` below already downloads the page with a polite User-Agent.  │
 └───────────────────────────────────────────────────────────────────────────────┘
 """

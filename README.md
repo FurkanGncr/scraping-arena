@@ -21,7 +21,7 @@ Demonun asıl anı: Sayfanın **yeniden tasarlanmış** halinde (Snapshot v2) Cl
 5. [GitHub Pages kurulumu (snapshot sayfaları)](#5-github-pages-kurulumu)
 6. [Snapshot v2'de neler değişti?](#6-snapshot-v2de-neler-değişti)
 7. [Scrapling hafızası: nerede, nasıl sıfırlanır, nasıl öğretilir](#7-scrapling-hafızası)
-8. [Kendi klasik kodunuzu nasıl eklersiniz (Enes'in scraper'ı)](#8-kendi-klasik-kodunuzu-nasıl-eklersiniz)
+8. [Kendi klasik kodunuzu nasıl eklersiniz](#8-kendi-klasik-kodunuzu-nasıl-eklersiniz)
 9. [Replay modu (sahne yedeği)](#9-replay-modu)
 10. [Wikipedia kuralları ve lisans](#10-wikipedia-kuralları-ve-lisans)
 11. [Bonus: Scrapling MCP sunucusunu Claude Desktop'a eklemek](#11-bonus-scrapling-mcp-sunucusu)
@@ -189,7 +189,7 @@ python check_all.py --top 50          # 10 yerine 50 film
 
 Firecrawl bulutta çalıştığı için `localhost`'a erişemez. Bu yüzden v1/v2 sayfaları herkese açık bir URL'de olmalı. Sayfalar `docs/` altında hazır: `docs/index.html`, `docs/v1/index.html`, `docs/v2/index.html`, `docs/.nojekyll`.
 
-Repo `FurkanGncr/scraping-arena` olarak **private** oluşturuldu ve push edildi. Pages'i açma adımı sende:
+Repo `FurkanGncr/scraping-arena` herkese açık (public). Pages'i açmak için (repo sahibi yapar):
 
 1. GitHub → repo → **Settings → Pages**
 2. **Source:** *Deploy from a branch* → Branch: `main`, klasör: `/docs` → **Save**
@@ -200,10 +200,6 @@ Repo `FurkanGncr/scraping-arena` olarak **private** oluşturuldu ve push edildi.
    SNAPSHOT_BASE_URL=https://furkangncr.github.io/scraping-arena
    ```
 5. Uygulamayı yeniden başlatın. Sidebar'da "Snapshots: https://…" görünmeli ve sarı uyarı kaybolmalı.
-
-> ⚠️ **Private repo uyarısı:** GitHub'ın **ücretsiz** planında private repolardan Pages yayını yapılamaz (Pro/Team gerekir). Ayrıca Pages sitesi, repo private olsa bile **herkese açıktır** (yalnızca Enterprise'da erişim kısıtlanabilir). Settings → Pages'te seçenek çıkmıyorsa iki yol var:
-> - (a) Repoyu public yapın. `.env` repoda olmadığı için anahtarlar sızmaz.
-> - (b) Yalnızca `docs/` içeriğini barındıran ayrı bir **public** repo açın (örn. `scraping-arena-snapshots`, Pages kaynağı `main` / `root`). Bu durumda `SNAPSHOT_BASE_URL=https://furkangncr.github.io/scraping-arena-snapshots` olur.
 
 **Neden aynı alan adı önemli?** Scrapling parmak izlerini alan adına göre saklar. v1 ve v2 aynı Pages alan adında olduğu için v1'de öğrenilen bilgi v2'de bulunur (bkz. bölüm 7).
 
@@ -270,7 +266,7 @@ v2, v1 ile **aynı veriyi** taşıyan, "tasarımı yenilenmiş" bir sayfadır:
 
 ## 8. Kendi klasik kodunuzu nasıl eklersiniz
 
-Enes'in eski `requests`/`BeautifulSoup` scraper'ını taşımak için yalnızca **`scrapers/classic.py` içindeki `extract_rows(html)`** fonksiyonunu değiştirin:
+Kendi `requests`/`BeautifulSoup` scraper'ınızı taşımak için yalnızca **`scrapers/classic.py` içindeki `extract_rows(html)`** fonksiyonunu değiştirin:
 
 1. Eski koddaki **parse** kısmını (soup oluşturma, `select`/`find` çağrıları) `extract_rows` içine yapıştırın.
 2. Sonuç olarak şu anahtarlara sahip **dict listesi** döndürün. Tablonun **tüm** satırlarını döndürün; uygulama seçilen ilk N'i (10/25/50) kendisi alır:
@@ -369,7 +365,7 @@ scraping-arena/
 ├── check_all.py                   Yöntem × mod doğrulama tablosu (+ replay cache doldurur)
 ├── scrapers/
 │   ├── common.py                  ScrapeResult, nazik HTTP, robots, normalize, ground truth, replay
-│   ├── classic.py                 requests + BeautifulSoup   ← Enes'in kodu buraya
+│   ├── classic.py                 requests + BeautifulSoup   ← kendi kodunuz buraya
 │   ├── scrapling_scraper.py       Scrapling Fetcher + adaptive
 │   ├── scrapegraph_scraper.py     ScrapeGraphAI SmartScraperGraph
 │   └── firecrawl_scraper.py       firecrawl-py v4 JSON extraction
