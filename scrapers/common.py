@@ -66,9 +66,25 @@ def friendly_error(exc: BaseException) -> str:
         return f"{name}: {msg} → {hint}"
     if isinstance(exc, (IndexError, KeyError)):
         return f"{name}: {msg or 'missing element'} → expected element/column not found on the page"
+    if "AuthenticationError" in name or "401" in msg or "Unauthorized" in msg:
+        return f"{name}: API key rejected (401) → check the key in .env and restart the app"
     if isinstance(exc, requests.RequestException):
         return f"Network error ({name}): {msg[:200]}"
     return f"{name}: {msg[:300]}"
+
+
+_KEYISH = re.compile(r"\b(sk|key|fc)[-_][A-Za-z0-9*_\-]{4,}")
+
+
+def redact(text: str | None) -> str | None:
+    """Never show API keys (or the masked fragments providers echo back) on screen or in logs."""
+    if not text:
+        return text
+    for name in ("OPENAI_API_KEY", "FIRECRAWL_API_KEY"):
+        value = os.getenv(name, "").strip()
+        if len(value) > 6:
+            text = text.replace(value, "[redacted]")
+    return _KEYISH.sub("[redacted-key]", text)
 
 
 def run_timed(fn: Callable[[], ScrapeResult | list[dict]], polite_url: str | None = None,
@@ -90,6 +106,7 @@ def run_timed(fn: Callable[[], ScrapeResult | list[dict]], polite_url: str | Non
         res = ScrapeResult(skipped=True, error=str(exc))
     except Exception as exc:  # noqa: BLE001 — a broken scraper must never crash the app
         res = ScrapeResult(ok=False, error=friendly_error(exc), raw_preview=traceback.format_exc()[-1500:])
+    res.error, res.raw_preview = redact(res.error), redact(res.raw_preview)
     res.duration_s = round(time.perf_counter() - start, 2)
     return res
 

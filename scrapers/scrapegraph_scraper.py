@@ -11,12 +11,17 @@ Playwright browser that cannot send a custom User-Agent.
 """
 from __future__ import annotations
 
+import logging
 import os
 
 from pydantic import BaseModel
 from scrapegraphai.graphs import SmartScraperGraph
 
 from .common import DEFAULT_PROMPT, ScrapeResult, Skip, polite_get, run_timed
+
+# ScrapeGraphAI logs provider errors verbatim (they can contain key fragments); we report
+# errors ourselves, redacted, in the UI column instead.
+logging.getLogger("scrapegraphai").setLevel(logging.CRITICAL)
 
 
 class Film(BaseModel):
