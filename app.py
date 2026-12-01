@@ -11,7 +11,7 @@ import pandas as pd
 import streamlit as st
 
 from scrapers import classic, firecrawl_scraper, scrapegraph_scraper, scrapling_scraper
-from scrapers.common import (DEFAULT_PROMPT, MODES, ScrapeResult, compare_to_truth, default_url,
+from scrapers.common import (TOP_N, TOP_N_CHOICES, default_prompt, MODES, ScrapeResult, compare_to_truth, default_url,
                              is_public, key_status, load_replay, save_replay, snapshot_base_url,
                              wrong_fields)
 
@@ -67,7 +67,13 @@ with st.sidebar:
         ss["url"] = default_url(mode)
         ss["_url_mode"] = mode
     url = st.text_input("Target URL", key="url")
-    prompt = st.text_area("Prompt (LLM methods)", value=DEFAULT_PROMPT, height=90)
+    top_n = st.segmented_control("Films to scrape", TOP_N_CHOICES, default=TOP_N, key="top_n", required=True) or TOP_N
+    # keep the prompt in sync with N, unless the user typed their own prompt
+    if ss.get("_prompt_n") != top_n:
+        if ss.get("prompt") in (None, default_prompt(ss.get("_prompt_n") or TOP_N)):
+            ss["prompt"] = default_prompt(top_n)
+        ss["_prompt_n"] = top_n
+    prompt = st.text_area("Prompt (LLM methods)", key="prompt", height=90)
 
     st.header("Status")
     keys = key_status()
@@ -128,12 +134,12 @@ def render_result(box, key: str, res: ScrapeResult | None, meta: dict | None) ->
         if meta and meta.get("replay"):
             st.caption(f"REPLAY · recorded {meta['recorded_at']}")
 
-        custom = key in LLM_METHODS and prompt.strip() != DEFAULT_PROMPT
+        custom = key in LLM_METHODS and prompt.strip() != default_prompt(top_n)
         if custom:
             flags = []
             st.markdown('<div class="acc na">Custom prompt — ground truth n/a</div>', unsafe_allow_html=True)
         elif mode != "live":
-            flags, correct, total = compare_to_truth(res.rows)
+            flags, correct, total = compare_to_truth(res.rows, top_n)
             cls = "good" if correct == total else "bad"
             st.markdown(f'<div class="acc {cls}">{correct}/{total} correct</div>', unsafe_allow_html=True,
                         help="Each row compared field-by-field with data/ground_truth.json")
@@ -151,7 +157,7 @@ def render_result(box, key: str, res: ScrapeResult | None, meta: dict | None) ->
             bad = {}
             if mode != "live" and not custom:
                 df.insert(0, "✓", ["✓" if f else "✗" for f in flags] + ["✗"] * (len(df) - len(flags)))
-                bad = {i: wrong_fields(r, i) for i, r in enumerate(res.rows)}
+                bad = {i: wrong_fields(r, i, top_n) for i, r in enumerate(res.rows)}
 
             def style_row(row):
                 wrong = {COLUMN_LABELS[f] for f in bad.get(row.name, [])}
@@ -174,14 +180,14 @@ def code_for(module) -> str:
 
 def execute(key: str) -> tuple[ScrapeResult, dict]:
     mod = METHODS[key][2]
-    res = mod.scrape(url, mode, prompt)
-    if key not in LLM_METHODS or prompt.strip() == DEFAULT_PROMPT:   # replay = backup of the standard demo
-        save_replay(mode, key, url, res)
+    res = mod.scrape(url, mode, prompt, top_n=top_n)
+    if key not in LLM_METHODS or prompt.strip() == default_prompt(top_n):   # replay = backup of the standard demo
+        save_replay(mode, key, url, res, top_n)
     return res, {"replay": False}
 
 
 def from_replay(key: str) -> tuple[ScrapeResult, dict]:
-    hit = load_replay(mode, key)
+    hit = load_replay(mode, key, top_n)
     if hit is None:
         return ScrapeResult(skipped=True, error="No recording for this mode yet — run it once online."), {}
     res, payload = hit
@@ -207,7 +213,7 @@ for key in METHODS:                       # paint previous results (or "running�
         with boxes[key].container():
             st.markdown('<div class="badge run">⏳ Running…</div>', unsafe_allow_html=True)
     else:
-        render_result(boxes[key], key, *ss["results"].get((mode, key), (None, None)))
+        render_result(boxes[key], key, *ss["results"].get((mode, key, top_n), (None, None)))
 
 if to_run:
     worker = from_replay if replay else execute
@@ -216,7 +222,7 @@ if to_run:
         for fut in as_completed(futures):            # each column fills in as soon as it finishes
             k = futures[fut]
             res, meta = fut.result()
-            ss["results"][(mode, k)] = (res, meta)
+            ss["results"][(mode, k, top_n)] = (res, meta)
             render_result(boxes[k], k, res, meta)
     if ss.get("_mem_count") != scrapling_scraper.memory_count():
         ss["_mem_count"] = scrapling_scraper.memory_count()

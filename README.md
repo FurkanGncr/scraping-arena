@@ -1,6 +1,6 @@
 # Scraping Arena — aynı sayfayı 4 farklı yöntemle çekmek
 
-"Web Scraping Using AI Agents (i.e. Scrapling)" sunumunun canlı demosu. Aynı web sayfasından aynı veri (**ilk 10 film: `rank`, `title`, `worldwide_gross`, `year`**) dört yöntemle, tek ekranda, yan yana çekilir:
+"Web Scraping Using AI Agents (i.e. Scrapling)" sunumunun canlı demosu. Aynı web sayfasından aynı veri (**ilk 10 film — sidebar'dan 25 ya da 50 de seçilebilir: `rank`, `title`, `worldwide_gross`, `year`**) dört yöntemle, tek ekranda, yan yana çekilir:
 
 | Sütun | Yöntem | Nasıl buluyor? |
 |---|---|---|
@@ -43,7 +43,7 @@ Sayfayı inceledim ve varsayılan hedefte kaldım, çünkü:
   - Hemen altında aynı türden ikinci bir tablo var ("adjusted for inflation"). İçinde de Avatar, Titanic ve Avengers geçiyor.
   - Gross hücrelerinde dipnot işaretleri var (`T$2,257,906,828`, `NZ$…`, `SM$…`), bazı başlıklarda `†` bulunuyor. Uygulama bunları her yöntem için aynı şekilde normalize ediyor (`scrapers/common.py → normalize_rows`).
 
-Snapshot'lar `data/snapshot_source.json` içindeki **2026-12-01** tarihli gerçek veriden üretilir (ilk 15 film + enflasyon tablosundan 5 satır + gerçek dipnot metinleri). `data/ground_truth.json` (ilk 10) aynı dosyadan türetilir. v1, v2 ve ground truth bu sayede birbirinden kopamaz:
+Snapshot'lar `data/snapshot_source.json` içindeki **2026-12-01** tarihli gerçek veriden üretilir (tablonun tamamı, yani 50 film + enflasyon tablosundan 5 satır + gerçek dipnot metinleri; rank, peak ve gross hücrelerindeki dipnot işaretleri de korunur). `data/ground_truth.json` (50 satır; uygulama seçilen ilk N satırla karşılaştırır) aynı dosyadan türetilir. v1, v2 ve ground truth bu sayede birbirinden kopamaz:
 
 ```bash
 python tools/build_snapshots.py   # docs/v1, docs/v2, docs/index.html, data/ground_truth.json
@@ -122,7 +122,8 @@ Arayüzde:
 - **Sidebar:**
   - Mod (Live / Snapshot v1 / Snapshot v2)
   - Hedef URL (moda göre otomatik dolar, düzenlenebilir)
-  - Prompt
+  - **Films to scrape: 10 / 25 / 50** (varsayılan 10; `.env` içinde `TOP_N=50` ile değiştirilebilir)
+  - Prompt (seçilen sayıya göre otomatik güncellenir: "List the top 50 films…")
   - Anahtar durumları
   - **Reset Scrapling memory**
   - **Replay mode**
@@ -130,11 +131,26 @@ Arayüzde:
 - Her sütunda şunlar var:
   - Büyük durum rozeti (✓ Success / ✗ Failed / ⚠ Skipped, metin + renk)
   - Süre, satır sayısı, maliyet (token/$ veya Firecrawl kredisi)
-  - Snapshot modlarında **"x/10 correct"** ve kırmızıyla işaretlenmiş yanlış hücreler
+  - Snapshot modlarında **"x/N correct"** (N = seçilen film sayısı) ve kırmızıyla işaretlenmiş yanlış hücreler
   - Sonuç tablosu
   - **Show code**: o yöntemin gerçek kaynak kodu (`inspect.getsource` ile, kopya değil)
 
 > **Tablo notu:** Sonuç tablosu `st.dataframe` yerine `st.table` ile çiziliyor. `st.dataframe` hücre içeriğini sarmadığı için dörtlü sütun düzeninde, projeksiyon genişliğinde gross ve yıl sütunlarını kesiyordu. `st.table` uzun başlıkları satır kaydırarak sığdırıyor ve Styler ile yanlış hücreleri vurgulayabiliyor.
+
+### 10 yerine 50 film
+
+Sidebar → **Films to scrape: 50**. Ölçümler (2026-12-01, `python check_all.py --top 50`):
+
+| Yöntem | live | v1 | v2 | Not |
+|---|---|---|---|---|
+| Classic | 50 satır · ~1 sn | 50/50 | ✗ (beklenen) | |
+| Scrapling | 50 satır · <1 sn | 50/50 | 50/50 (adaptive) | |
+| ScrapeGraphAI | 50 satır · ~67 sn | 50/50 · ~35 sn | 50/50 · ~37 sn | live ≈ 141k token ≈ $0.01–0.02 |
+| Firecrawl | 50 satır · ~36 sn | — | — | 5 kredi; v1/v2 Pages bekliyor |
+
+Live modda dört yöntem 50/50 aynı satırları döndürdü. Maliyeti çıkan film sayısı değil, sayfanın uzunluğu belirlediği için 10 ile 50 arasında maliyet neredeyse aynı. LLM'ler ise 50 satır yazmak zorunda olduğu için belirgin şekilde yavaşlıyor. Projeksiyonda 50 satırlık tablolar uzun bir kaydırma gerektirdiğinden sahnede 10 önerilir; 50'yi "ölçeklenince ne oluyor" sorusuna cevap olarak gösterebilirsiniz.
+
+50'ye çıkarken bulunan bir hata: Wikipedia'da 43. sıradaki *The Dark Knight Rises*'ın **rank** hücresinde bir dipnot var (`43 JP`). Scrapling'in "satır bir sayıyla mı başlıyor" filtresi önce bunu atlıyordu (49 satır). Filtre düzeltildi ve bu dipnot artık snapshot'larda da var.
 
 ### Doğrulama scripti
 
@@ -142,6 +158,7 @@ Arayüzde:
 python check_all.py                   # Scrapling hafızasını sıfırlar → v1'de öğretir → v2'de test eder
 python check_all.py --keep-memory     # hafızayı sıfırlamadan (demo öncesi)
 python check_all.py --only classic scrapling --modes v1 v2
+python check_all.py --top 50          # 10 yerine 50 film
 ```
 
 Çıktısı **yöntem × mod** tablosudur: sonuç, satır sayısı, doğruluk, süre ve beklentiyle uyum (PASS / MISMATCH / SKIP). Beklenen sonuç:
@@ -242,7 +259,7 @@ v2, v1 ile **aynı veriyi** taşıyan, "tasarımı yenilenmiş" bir sayfadır:
 Enes'in eski `requests`/`BeautifulSoup` scraper'ını taşımak için yalnızca **`scrapers/classic.py` içindeki `extract_rows(html)`** fonksiyonunu değiştirin:
 
 1. Eski koddaki **parse** kısmını (soup oluşturma, `select`/`find` çağrıları) `extract_rows` içine yapıştırın.
-2. Sonuç olarak şu anahtarlara sahip **dict listesi** döndürün (en fazla 10 satır):
+2. Sonuç olarak şu anahtarlara sahip **dict listesi** döndürün. Tablonun **tüm** satırlarını döndürün; uygulama seçilen ilk N'i (10/25/50) kendisi alır:
    ```python
    {"rank": ..., "title": ..., "worldwide_gross": ..., "year": ...}
    ```
@@ -251,7 +268,7 @@ Enes'in eski `requests`/`BeautifulSoup` scraper'ını taşımak için yalnızca 
 4. **`try/except` ile hataları yutmayın.** v2'de kodun çökmesi demonun parçası; uygulama hatayı sütunda okunur biçimde gösterir.
 5. Test edin:
    ```bash
-   python check_all.py --only classic
+   python check_all.py --only classic            # ve: --top 50
    ```
    Beklenen: live ✓, v1 ✓ 10/10, v2 ✗.
 
@@ -261,7 +278,7 @@ Enes'in eski `requests`/`BeautifulSoup` scraper'ını taşımak için yalnızca 
 
 ## 9. Replay modu
 
-- Her gerçek çalıştırma `cache/replay/<mod>__<yöntem>.json` dosyasına kaydedilir.
+- Her gerçek çalıştırma `cache/replay/<mod>__<yöntem>__top<N>.json` dosyasına kaydedilir.
   - Başarılı sonuç her zaman kaydedilir.
   - Başarısız sonuç yalnızca o mod/yöntem için henüz başarılı bir kayıt yoksa kaydedilir. Böylece "Classic v2'de bozulur" anı da replay'de gösterilebilir, ama bir ağ kesintisi iyi bir kaydın üzerine yazamaz.
 - Sidebar → **Replay mode** açıkken ağa çıkılmaz, son kayıtlar gösterilir.

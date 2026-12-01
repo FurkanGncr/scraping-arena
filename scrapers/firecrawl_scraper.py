@@ -12,7 +12,7 @@ import os
 
 from firecrawl import Firecrawl
 
-from .common import DEFAULT_PROMPT, ScrapeResult, Skip, is_public, run_timed
+from .common import default_prompt, ScrapeResult, Skip, is_public, run_timed
 
 SCHEMA = {
     "type": "object",
@@ -52,8 +52,8 @@ def extract(url: str, prompt: str):
 SHOW_CODE = [extract]
 
 
-def scrape(url: str, mode: str, prompt: str | None = None) -> ScrapeResult:
-    prompt = (prompt or DEFAULT_PROMPT).strip()
+def scrape(url: str, mode: str, prompt: str | None = None, top_n: int = 10) -> ScrapeResult:
+    prompt = (prompt or default_prompt(top_n)).strip()
 
     def body() -> ScrapeResult:
         if not os.getenv("FIRECRAWL_API_KEY"):

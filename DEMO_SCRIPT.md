@@ -131,6 +131,10 @@ Wikipedia'daki "List of highest-grossing films" sayfasında "Timeline of the hig
 
 ---
 
+## (İsteğe bağlı) Soru gelirse: "50 film olsa?"
+
+Sidebar → **Films to scrape: 50** → **Run all**. Classic ve Scrapling yine 1 saniyenin altında 50/50 verir. ScrapeGraphAI live'da ~67 sn, Firecrawl ~36 sn sürer; maliyet neredeyse aynı kalır, çünkü maliyeti çıktı değil sayfanın uzunluğu belirler. Bitince tekrar **10**'a dönün; 10'luk sonuçlar ayrı saklandığı için hemen geri gelir.
+
 ## Hızlı başvuru
 
 | Durum | Hamle |

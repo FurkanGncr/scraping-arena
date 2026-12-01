@@ -4,32 +4,100 @@
   "license": "CC BY-SA 4.0",
   "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
   "films": [
-    {"rank": 1,  "peak": 1,  "title": "Avengers: Endgame",            "href": "https://en.wikipedia.org/wiki/Avengers:_Endgame",              "dagger": true,  "gross": "$2,942,747,589", "year": 2019, "note": null},
-    {"rank": 2,  "peak": 1,  "title": "Avatar",                       "href": "https://en.wikipedia.org/wiki/Avatar_(2009_film)",             "dagger": false, "gross": "$2,923,710,708", "year": 2009, "note": null},
-    {"rank": 3,  "peak": 3,  "title": "Spider-Man: Brand New Day",    "href": "https://en.wikipedia.org/wiki/Spider-Man:_Brand_New_Day",      "dagger": true,  "gross": "$2,523,911,242", "year": 2026, "note": null},
-    {"rank": 4,  "peak": 3,  "title": "Avatar: The Way of Water",     "href": "https://en.wikipedia.org/wiki/Avatar:_The_Way_of_Water",       "dagger": false, "gross": "$2,334,484,620", "year": 2022, "note": null},
-    {"rank": 5,  "peak": 1,  "title": "Titanic",                      "href": "https://en.wikipedia.org/wiki/Titanic_(1997_film)",            "dagger": false, "gross": "$2,257,906,828", "year": 1997, "note": "T"},
-    {"rank": 6,  "peak": 5,  "title": "Ne Zha 2",                     "href": "https://en.wikipedia.org/wiki/Ne_Zha_2",                       "dagger": false, "gross": "$2,217,758,382", "year": 2025, "note": "NZ"},
-    {"rank": 7,  "peak": 3,  "title": "Star Wars: The Force Awakens", "href": "https://en.wikipedia.org/wiki/Star_Wars:_The_Force_Awakens",   "dagger": false, "gross": "$2,068,223,624", "year": 2015, "note": null},
-    {"rank": 8,  "peak": 4,  "title": "Avengers: Infinity War",       "href": "https://en.wikipedia.org/wiki/Avengers:_Infinity_War",         "dagger": false, "gross": "$2,048,359,754", "year": 2018, "note": null},
-    {"rank": 9,  "peak": 6,  "title": "Spider-Man: No Way Home",      "href": "https://en.wikipedia.org/wiki/Spider-Man:_No_Way_Home",        "dagger": false, "gross": "$1,922,598,800", "year": 2021, "note": "SM"},
-    {"rank": 10, "peak": 9,  "title": "Zootopia 2",                   "href": "https://en.wikipedia.org/wiki/Zootopia_2",                     "dagger": false, "gross": "$1,870,309,291", "year": 2025, "note": null},
-    {"rank": 11, "peak": 11, "title": "The Odyssey",                  "href": "https://en.wikipedia.org/wiki/The_Odyssey_(2026_film)",        "dagger": true,  "gross": "$1,806,550,435", "year": 2026, "note": null},
-    {"rank": 12, "peak": 8,  "title": "Inside Out 2",                 "href": "https://en.wikipedia.org/wiki/Inside_Out_2",                   "dagger": false, "gross": "$1,698,863,816", "year": 2024, "note": null},
-    {"rank": 13, "peak": 3,  "title": "Jurassic World",               "href": "https://en.wikipedia.org/wiki/Jurassic_World",                 "dagger": false, "gross": "$1,671,537,444", "year": 2015, "note": null},
-    {"rank": 14, "peak": 7,  "title": "The Lion King",                "href": "https://en.wikipedia.org/wiki/The_Lion_King_(2019_film)",      "dagger": false, "gross": "$1,656,943,394", "year": 2019, "note": null},
-    {"rank": 15, "peak": 3,  "title": "The Avengers",                 "href": "https://en.wikipedia.org/wiki/The_Avengers_(2012_film)",       "dagger": false, "gross": "$1,518,815,515", "year": 2012, "note": null}
+    {"rank": 1, "peak": 1, "peak_note": null, "title": "Avengers: Endgame", "href": "https://en.wikipedia.org/wiki/Avengers:_Endgame", "dagger": true, "gross": "$2,942,747,589", "year": 2019, "note": null},
+    {"rank": 2, "peak": 1, "peak_note": null, "title": "Avatar", "href": "https://en.wikipedia.org/wiki/Avatar_(2009_film)", "dagger": false, "gross": "$2,923,710,708", "year": 2009, "note": null},
+    {"rank": 3, "peak": 3, "peak_note": null, "title": "Spider-Man: Brand New Day", "href": "https://en.wikipedia.org/wiki/Spider-Man:_Brand_New_Day", "dagger": true, "gross": "$2,523,911,242", "year": 2026, "note": null},
+    {"rank": 4, "peak": 3, "peak_note": null, "title": "Avatar: The Way of Water", "href": "https://en.wikipedia.org/wiki/Avatar:_The_Way_of_Water", "dagger": false, "gross": "$2,334,484,620", "year": 2022, "note": null},
+    {"rank": 5, "peak": 1, "peak_note": null, "title": "Titanic", "href": "https://en.wikipedia.org/wiki/Titanic_(1997_film)", "dagger": false, "gross": "$2,257,906,828", "year": 1997, "note": "T"},
+    {"rank": 6, "peak": 5, "peak_note": null, "title": "Ne Zha 2", "href": "https://en.wikipedia.org/wiki/Ne_Zha_2", "dagger": false, "gross": "$2,217,758,382", "year": 2025, "note": "NZ"},
+    {"rank": 7, "peak": 3, "peak_note": null, "title": "Star Wars: The Force Awakens", "href": "https://en.wikipedia.org/wiki/Star_Wars:_The_Force_Awakens", "dagger": false, "gross": "$2,068,223,624", "year": 2015, "note": null},
+    {"rank": 8, "peak": 4, "peak_note": null, "title": "Avengers: Infinity War", "href": "https://en.wikipedia.org/wiki/Avengers:_Infinity_War", "dagger": false, "gross": "$2,048,359,754", "year": 2018, "note": null},
+    {"rank": 9, "peak": 6, "peak_note": null, "title": "Spider-Man: No Way Home", "href": "https://en.wikipedia.org/wiki/Spider-Man:_No_Way_Home", "dagger": false, "gross": "$1,922,598,800", "year": 2021, "note": "SM"},
+    {"rank": 10, "peak": 9, "peak_note": null, "title": "Zootopia 2", "href": "https://en.wikipedia.org/wiki/Zootopia_2", "dagger": false, "gross": "$1,870,309,291", "year": 2025, "note": null},
+    {"rank": 11, "peak": 11, "peak_note": null, "title": "The Odyssey", "href": "https://en.wikipedia.org/wiki/The_Odyssey_(2026_film)", "dagger": true, "gross": "$1,806,550,435", "year": 2026, "note": null},
+    {"rank": 12, "peak": 8, "peak_note": null, "title": "Inside Out 2", "href": "https://en.wikipedia.org/wiki/Inside_Out_2", "dagger": false, "gross": "$1,698,863,816", "year": 2024, "note": null},
+    {"rank": 13, "peak": 3, "peak_note": null, "title": "Jurassic World", "href": "https://en.wikipedia.org/wiki/Jurassic_World", "dagger": false, "gross": "$1,671,537,444", "year": 2015, "note": null},
+    {"rank": 14, "peak": 7, "peak_note": null, "title": "The Lion King", "href": "https://en.wikipedia.org/wiki/The_Lion_King_(2019_film)", "dagger": false, "gross": "$1,656,943,394", "year": 2019, "note": null},
+    {"rank": 15, "peak": 3, "peak_note": null, "title": "The Avengers", "href": "https://en.wikipedia.org/wiki/The_Avengers_(2012_film)", "dagger": false, "gross": "$1,518,815,515", "year": 2012, "note": null},
+    {"rank": 16, "peak": 4, "peak_note": null, "title": "Furious 7", "href": "https://en.wikipedia.org/wiki/Furious_7", "dagger": false, "gross": "$1,515,341,399", "year": 2015, "note": null},
+    {"rank": 17, "peak": 11, "peak_note": null, "title": "Top Gun: Maverick", "href": "https://en.wikipedia.org/wiki/Top_Gun:_Maverick", "dagger": false, "gross": "$1,503,260,455", "year": 2022, "note": null},
+    {"rank": 18, "peak": 16, "peak_note": null, "title": "Avatar: Fire and Ash", "href": "https://en.wikipedia.org/wiki/Avatar:_Fire_and_Ash", "dagger": false, "gross": "$1,485,999,890", "year": 2025, "note": null},
+    {"rank": 19, "peak": 10, "peak_note": null, "title": "Frozen 2", "href": "https://en.wikipedia.org/wiki/Frozen_2", "dagger": false, "gross": "$1,450,026,933", "year": 2019, "note": null},
+    {"rank": 20, "peak": 14, "peak_note": null, "title": "Barbie", "href": "https://en.wikipedia.org/wiki/Barbie_(film)", "dagger": false, "gross": "$1,447,138,421", "year": 2023, "note": null},
+    {"rank": 21, "peak": 5, "peak_note": null, "title": "Avengers: Age of Ultron", "href": "https://en.wikipedia.org/wiki/Avengers:_Age_of_Ultron", "dagger": false, "gross": "$1,402,809,540", "year": 2015, "note": null},
+    {"rank": 22, "peak": 15, "peak_note": null, "title": "The Super Mario Bros. Movie", "href": "https://en.wikipedia.org/wiki/The_Super_Mario_Bros._Movie", "dagger": false, "gross": "$1,360,783,214", "year": 2023, "note": null},
+    {"rank": 23, "peak": 9, "peak_note": null, "title": "Black Panther", "href": "https://en.wikipedia.org/wiki/Black_Panther_(film)", "dagger": false, "gross": "$1,347,280,838", "year": 2018, "note": null},
+    {"rank": 24, "peak": 3, "peak_note": null, "title": "Harry Potter and the Deathly Hallows – Part 2", "href": "https://en.wikipedia.org/wiki/Harry_Potter_and_the_Deathly_Hallows_–_Part_2", "dagger": false, "gross": "$1,342,139,727", "year": 2011, "note": null},
+    {"rank": 25, "peak": 20, "peak_note": null, "title": "Deadpool & Wolverine", "href": "https://en.wikipedia.org/wiki/Deadpool_&_Wolverine", "dagger": false, "gross": "$1,338,073,645", "year": 2024, "note": null},
+    {"rank": 26, "peak": 9, "peak_note": null, "title": "Star Wars: The Last Jedi", "href": "https://en.wikipedia.org/wiki/Star_Wars:_The_Last_Jedi", "dagger": false, "gross": "$1,332,539,889", "year": 2017, "note": null},
+    {"rank": 27, "peak": 12, "peak_note": null, "title": "Jurassic World: Fallen Kingdom", "href": "https://en.wikipedia.org/wiki/Jurassic_World:_Fallen_Kingdom", "dagger": false, "gross": "$1,308,476,166", "year": 2018, "note": null},
+    {"rank": 28, "peak": 5, "peak_note": null, "title": "Frozen", "href": "https://en.wikipedia.org/wiki/Frozen_(2013_film)", "dagger": false, "gross": "$1,290,000,000", "year": 2013, "note": "F"},
+    {"rank": 29, "peak": 10, "peak_note": null, "title": "Beauty and the Beast", "href": "https://en.wikipedia.org/wiki/Beauty_and_the_Beast_(2017_film)", "dagger": false, "gross": "$1,263,521,126", "year": 2017, "note": null},
+    {"rank": 30, "peak": 15, "peak_note": null, "title": "Incredibles 2", "href": "https://en.wikipedia.org/wiki/Incredibles_2", "dagger": false, "gross": "$1,242,805,359", "year": 2018, "note": null},
+    {"rank": 31, "peak": 11, "peak_note": null, "title": "The Fate of the Furious", "href": "https://en.wikipedia.org/wiki/The_Fate_of_the_Furious", "dagger": false, "gross": "$1,238,764,765", "year": 2017, "note": "F8"},
+    {"rank": 32, "peak": 5, "peak_note": null, "title": "Iron Man 3", "href": "https://en.wikipedia.org/wiki/Iron_Man_3", "dagger": false, "gross": "$1,214,811,252", "year": 2013, "note": null},
+    {"rank": 33, "peak": 10, "peak_note": null, "title": "Minions", "href": "https://en.wikipedia.org/wiki/Minions_(film)", "dagger": false, "gross": "$1,159,444,662", "year": 2015, "note": null},
+    {"rank": 34, "peak": 12, "peak_note": null, "title": "Captain America: Civil War", "href": "https://en.wikipedia.org/wiki/Captain_America:_Civil_War", "dagger": false, "gross": "$1,153,337,496", "year": 2016, "note": null},
+    {"rank": 35, "peak": 35, "peak_note": null, "title": "Toy Story 5", "href": "https://en.wikipedia.org/wiki/Toy_Story_5", "dagger": true, "gross": "$1,149,323,273", "year": 2026, "note": null},
+    {"rank": 36, "peak": 20, "peak_note": null, "title": "Aquaman", "href": "https://en.wikipedia.org/wiki/Aquaman_(film)", "dagger": false, "gross": "$1,148,528,393", "year": 2018, "note": null},
+    {"rank": 37, "peak": 2, "peak_note": null, "title": "The Lord of the Rings: The Return of the King", "href": "https://en.wikipedia.org/wiki/The_Lord_of_the_Rings:_The_Return_of_the_King", "dagger": false, "gross": "$1,147,997,407", "year": 2003, "note": null},
+    {"rank": 38, "peak": 24, "peak_note": "RK", "title": "Spider-Man: Far From Home", "href": "https://en.wikipedia.org/wiki/Spider-Man:_Far_From_Home", "dagger": false, "gross": "$1,132,679,685", "year": 2019, "note": null},
+    {"rank": 39, "peak": 23, "peak_note": "RK", "title": "Captain Marvel", "href": "https://en.wikipedia.org/wiki/Captain_Marvel_(film)", "dagger": false, "gross": "$1,128,274,794", "year": 2019, "note": null},
+    {"rank": 40, "peak": 5, "peak_note": "RK", "title": "Transformers: Dark of the Moon", "href": "https://en.wikipedia.org/wiki/Transformers:_Dark_of_the_Moon", "dagger": false, "gross": "$1,123,794,079", "year": 2011, "note": null},
+    {"rank": 41, "peak": 7, "peak_note": null, "title": "Skyfall", "href": "https://en.wikipedia.org/wiki/Skyfall", "dagger": false, "gross": "$1,108,594,137", "year": 2012, "note": null},
+    {"rank": 42, "peak": 10, "peak_note": null, "title": "Transformers: Age of Extinction", "href": "https://en.wikipedia.org/wiki/Transformers:_Age_of_Extinction", "dagger": false, "gross": "$1,104,054,072", "year": 2014, "note": null},
+    {"rank": 43, "peak": 7, "peak_note": null, "title": "The Dark Knight Rises", "href": "https://en.wikipedia.org/wiki/The_Dark_Knight_Rises", "dagger": false, "gross": "$1,081,169,825", "year": 2012, "note": "DKR", "rank_note": "JP"},
+    {"rank": 44, "peak": 31, "peak_note": null, "title": "Joker", "href": "https://en.wikipedia.org/wiki/Joker_(2019_film)", "dagger": false, "gross": "$1,074,458,282", "year": 2019, "note": null},
+    {"rank": 45, "peak": 32, "peak_note": null, "title": "Star Wars: The Rise of Skywalker", "href": "https://en.wikipedia.org/wiki/Star_Wars:_The_Rise_of_Skywalker", "dagger": false, "gross": "$1,074,144,248", "year": 2019, "note": null},
+    {"rank": 46, "peak": 30, "peak_note": null, "title": "Toy Story 4", "href": "https://en.wikipedia.org/wiki/Toy_Story_4", "dagger": false, "gross": "$1,073,394,593", "year": 2019, "note": null},
+    {"rank": 47, "peak": 4, "peak_note": "TS3", "title": "Toy Story 3", "href": "https://en.wikipedia.org/wiki/Toy_Story_3", "dagger": false, "gross": "$1,066,970,811", "year": 2010, "note": null},
+    {"rank": 48, "peak": 3, "peak_note": null, "title": "Pirates of the Caribbean: Dead Man's Chest", "href": "https://en.wikipedia.org/wiki/Pirates_of_the_Caribbean:_Dead_Man's_Chest", "dagger": false, "gross": "$1,066,185,783", "year": 2006, "note": null},
+    {"rank": 49, "peak": 44, "peak_note": null, "title": "Moana 2", "href": "https://en.wikipedia.org/wiki/Moana_2", "dagger": false, "gross": "$1,059,242,164", "year": 2024, "note": null},
+    {"rank": 50, "peak": 20, "peak_note": null, "title": "Rogue One: A Star Wars Story", "href": "https://en.wikipedia.org/wiki/Rogue_One:_A_Star_Wars_Story", "dagger": false, "gross": "$1,057,420,387", "year": 2016, "note": null}
   ],
   "inflation_adjusted": [
     {"rank": 1, "title": "Gone with the Wind", "gross": "$4,561,000,000", "year": 1939},
-    {"rank": 2, "title": "Avatar",             "gross": "$4,157,000,000", "year": 2009},
-    {"rank": 3, "title": "Titanic",            "gross": "$3,864,000,000", "year": 1997},
-    {"rank": 4, "title": "Star Wars",          "gross": "$3,743,000,000", "year": 1977},
-    {"rank": 5, "title": "Avengers: Endgame",  "gross": "$3,443,000,000", "year": 2019}
+    {"rank": 2, "title": "Avatar", "gross": "$4,157,000,000", "year": 2009},
+    {"rank": 3, "title": "Titanic", "gross": "$3,864,000,000", "year": 1997},
+    {"rank": 4, "title": "Star Wars", "gross": "$3,743,000,000", "year": 1977},
+    {"rank": 5, "title": "Avengers: Endgame", "gross": "$3,443,000,000", "year": 2019}
   ],
   "notes": {
-    "T": "The totals given for Titanic at Box Office Mojo and The Numbers are both incorrect. Prior to the 2023 re-release, the totals at both trackers were inflated above the true figure.",
-    "NZ": "The worldwide total for Ne Zha 2 at Box Office Mojo is incorrect. The worldwide total is corrected by replacing Box Office Mojo's erroneous gross for China, with one from a Chinese source.",
-    "SM": "The worldwide total for Spider-Man: No Way Home at Box Office Mojo is incorrect, due to an issue in the original gross. Totals are sourced to an archived version of Box Office Mojo prior to when the error was introduced."
+      "T": {
+          "id": "Titanic",
+          "text": "The totals given for Titanic at Box Office Mojo and The Numbers are both incorrect. Prior to the 2023 re-release, the totals at both trackers were inflated above the true figure."
+      },
+      "NZ": {
+          "id": "Ne_Zha_2",
+          "text": "The worldwide total for Ne Zha 2 at Box Office Mojo is incorrect. Box Office Mojo has altered its figure for the Chinese release several times since the film closed, and remains inconsistent (first by low-balling, then over-shooting) with the figure available from Chinese sources."
+      },
+      "SM": {
+          "id": "Spider-Man",
+          "text": "The worldwide total for Spider-Man: No Way Home at Box Office Mojo is incorrect, due to an issue in the original gross. Totals are sourced to an archived version of Box Office Mojo prior to when the error was introduced."
+      },
+      "F": {
+          "id": "Frozen",
+          "text": "Box Office Mojo stopped updating its main total for Frozen in August 2014, while it was still in release. The total listed here incorporates subsequent earnings in Japan, Nigeria, Spain, the United Kingdom and Germany up to the end of 2015 but omits earnings in Turkey, Iceland, Brazil, and Australia (2016), which amount to a few hundred thousand dollars."
+      },
+      "F8": {
+          "id": "Fast_8",
+          "text": "The Fate of the Furious's gross is from an archived version of Box Office Mojo, after irregularities were discovered in the current figure. Ongoing weekly drops in the totals for several countries—Argentina being the worst affected—led to a drop in the overall worldwide total."
+      },
+      "RK": {
+          "id": "LOTR3",
+          "text": "The Lord of the Rings: The Return of the King saw its original gross corrected in early 2020. The result of this correction is that Spider-Man: Far From Home, Captain Marvel and Transformers: Dark of the Moon all peaked one place lower than shown in the accompanying source."
+      },
+      "DKR": {
+          "id": "Dark_Knight_Rises",
+          "text": "The worldwide total for The Dark Knight Rises at Box Office Mojo is incorrect due to double-counting the original Australian gross in its 2024 re-release total. Totals are sourced to an archived version of Box Office Mojo prior to when the error was introduced."
+      },
+      "TS3": {
+          "id": "TS3",
+          "text": "Box Office Mojo revised the grosses for Pixar films in August 2016, resulting in the gross for Toy Story 3 being corrected from $1.063 billion to $1.067 billion, meaning it peaked at number 4 at the end of its run (ahead of Pirates of the Caribbean: Dead Man's Chest) rather than at number 5 as indicated by the source. Highest-grossing films adjusted for inflation See also: List of highest-grossing films in the United States and Canada § Adjusted for ticket-price inflation, and List of films by box office admissions Inflation rates around the world vary, complicating inflation adjustment Because of the long-term effects of inflation, notably the significant increase of movie theater ticket prices, the list unadjusted for inflation gives far more weight to later films."
+      },
+      "JP": {
+          "id": "Jurassic_Park",
+          "text": "Box Office Mojo has Jurassic Park ranked above The Dark Knight Rises on its All-Time chart, with $1.103 billion, whereas it previously recorded a gross of $1.038 billion (including re-releases). The discrepancy comes from a change in the original 1993 gross: Box Office Mojo used to record a worldwide total of $913 million, but now records a gross of $978 million."
+      }
   }
 }

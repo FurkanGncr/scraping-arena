@@ -16,7 +16,7 @@ SRC = json.loads((ROOT / "data" / "snapshot_source.json").read_text(encoding="ut
 FILMS = SRC["films"]
 INFL = SRC["inflation_adjusted"]
 NOTES = SRC["notes"]
-NOTE_IDS = {"T": "Titanic", "NZ": "Ne_Zha_2", "SM": "Spider-Man"}
+NOTE_IDS = {label: n["id"] for label, n in NOTES.items()}   # "T" -> "Titanic" (anchor ids)
 
 LEAD = (
     "Films generate income from several revenue streams, including theatrical exhibition, "
@@ -70,6 +70,11 @@ sup{font-size:75%;line-height:0}
 """
 
 
+def v1_peak_note(f: dict, field: str = "peak") -> str:
+    n = f.get(f"{field}_note")
+    return f'<sup class="plainlinks nourlexpansion citation"><a href="#endnote_{NOTE_IDS[n]}">{n}</a></sup>' if n else ""
+
+
 def v1_film_row(f: dict) -> str:
     note = (
         f'<sup class="plainlinks nourlexpansion citation" id="ref_{NOTE_IDS[f["note"]]}">'
@@ -80,7 +85,7 @@ def v1_film_row(f: dict) -> str:
     dagger = " †" if f["dagger"] else ""
     return (
         "<tr>"
-        f'<td>{f["rank"]}</td><td>{f["peak"]}</td>'
+        f'<td>{f["rank"]}{v1_peak_note(f, "rank")}</td><td>{f["peak"]}{v1_peak_note(f)}</td>'
         f'<th scope="row"{style}><i><a href="{e(f["href"])}" title="{e(f["title"])}">{e(f["title"])}</a></i>{dagger}</th>'
         f'<td>{note}{f["gross"]}</td>'
         f'<td>{f["year"]}</td>'
@@ -97,7 +102,7 @@ def build_v1() -> str:
         for r in INFL
     )
     notes = "\n".join(
-        f'<li id="endnote_{NOTE_IDS[k]}"><b>{k}</b> — {e(v)}</li>' for k, v in NOTES.items()
+        f'<li id="endnote_{NOTE_IDS[k]}"><b>{k}</b> — {e(v["text"])}</li>' for k, v in NOTES.items()
     )
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -193,6 +198,11 @@ td.col-title a:hover{color:var(--accent)}
 """
 
 
+def v2_peak_note(f: dict, field: str = "peak") -> str:
+    n = f.get(f"{field}_note")
+    return f'<sup class="fn"><a href="#note-{NOTE_IDS[n]}">{n}</a></sup>' if n else ""
+
+
 def v2_film_row(f: dict) -> str:
     note = (
         f'<sup class="fn"><a href="#note-{NOTE_IDS[f["note"]]}">{f["note"]}</a></sup>' if f["note"] else ""
@@ -200,7 +210,7 @@ def v2_film_row(f: dict) -> str:
     running = '<span class="still-running">†</span>' if f["dagger"] else ""
     return (
         '<tr class="film-row">'
-        f'<td class="col-rank">{f["rank"]}</td><td class="col-peak muted">{f["peak"]}</td>'
+        f'<td class="col-rank">{f["rank"]}{v2_peak_note(f, "rank")}</td><td class="col-peak muted">{f["peak"]}{v2_peak_note(f)}</td>'
         f'<td class="col-title"><a href="{e(f["href"])}">{e(f["title"])}</a>{running}</td>'
         f'<td class="col-gross">{note}{f["gross"]}</td>'
         f'<td class="col-year">{f["year"]}</td>'
@@ -217,7 +227,7 @@ def build_v2() -> str:
         for r in INFL
     )
     notes = "\n".join(
-        f'<li id="note-{NOTE_IDS[k]}"><b>{k}</b> — {e(v)}</li>' for k, v in NOTES.items()
+        f'<li id="note-{NOTE_IDS[k]}"><b>{k}</b> — {e(v["text"])}</li>' for k, v in NOTES.items()
     )
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -313,7 +323,7 @@ def main() -> None:
         "license": SRC["license"],
         "rows": [
             {"rank": f["rank"], "title": f["title"], "worldwide_gross": f["gross"], "year": f["year"]}
-            for f in FILMS[:10]
+            for f in FILMS            # all 50; the app compares the first N
         ],
     }
     (ROOT / "data" / "ground_truth.json").write_text(

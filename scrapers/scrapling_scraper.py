@@ -48,21 +48,21 @@ def extract(page, mode: str) -> list[dict]:
     rows = []
     for tr in table.css("tr"):
         cells = [c.get_all_text(separator=" ", strip=True) for c in tr.children]
-        if cells and cells[0].isdigit():                       # data rows start with the rank
+        if cells and cells[0][:1].isdigit():                   # data rows start with the rank ("43 JP" too)
             rows.append({"rank": cells[0], "title": cells[2],
                          "worldwide_gross": cells[3], "year": cells[4]})
-    return rows[:10]
+    return rows
 
 
 SHOW_CODE = [fetch, extract]
 
 
-def scrape(url: str, mode: str, prompt: str | None = None) -> ScrapeResult:
+def scrape(url: str, mode: str, prompt: str | None = None, top_n: int = 10) -> ScrapeResult:
     def body() -> ScrapeResult:
         MEMORY_DB.parent.mkdir(parents=True, exist_ok=True)
         page = fetch(url, mode)
         direct_hit = len(page.css(SELECTOR)) > 0              # plain selector, no adaptive
-        res = ScrapeResult(rows=extract(page, mode))
+        res = ScrapeResult(rows=extract(page, mode)[:top_n])
         res.info.append(f"Fetcher: {FETCHER_NOTE}")
         if mode == "live":
             res.info.append("Mode: plain selector (no adaptive memory on live)")

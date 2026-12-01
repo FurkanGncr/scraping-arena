@@ -17,7 +17,7 @@ import os
 from pydantic import BaseModel
 from scrapegraphai.graphs import SmartScraperGraph
 
-from .common import DEFAULT_PROMPT, ScrapeResult, Skip, polite_get, run_timed
+from .common import default_prompt, ScrapeResult, Skip, polite_get, run_timed
 
 # ScrapeGraphAI logs provider errors verbatim (they can contain key fragments); we report
 # errors ourselves, redacted, in the UI column instead.
@@ -71,8 +71,8 @@ def _cost_note(exec_info: list) -> str | None:
     return f"{tokens:,} tokens · ≈ ${usd:.4f}" if tokens else None
 
 
-def scrape(url: str, mode: str, prompt: str | None = None) -> ScrapeResult:
-    prompt = (prompt or DEFAULT_PROMPT).strip()
+def scrape(url: str, mode: str, prompt: str | None = None, top_n: int = 10) -> ScrapeResult:
+    prompt = (prompt or default_prompt(top_n)).strip()
 
     def body() -> ScrapeResult:
         html = polite_get(url).text

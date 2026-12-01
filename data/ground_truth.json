@@ -62,6 +62,246 @@
       "title": "Zootopia 2",
       "worldwide_gross": "$1,870,309,291",
       "year": 2025
+    },
+    {
+      "rank": 11,
+      "title": "The Odyssey",
+      "worldwide_gross": "$1,806,550,435",
+      "year": 2026
+    },
+    {
+      "rank": 12,
+      "title": "Inside Out 2",
+      "worldwide_gross": "$1,698,863,816",
+      "year": 2024
+    },
+    {
+      "rank": 13,
+      "title": "Jurassic World",
+      "worldwide_gross": "$1,671,537,444",
+      "year": 2015
+    },
+    {
+      "rank": 14,
+      "title": "The Lion King",
+      "worldwide_gross": "$1,656,943,394",
+      "year": 2019
+    },
+    {
+      "rank": 15,
+      "title": "The Avengers",
+      "worldwide_gross": "$1,518,815,515",
+      "year": 2012
+    },
+    {
+      "rank": 16,
+      "title": "Furious 7",
+      "worldwide_gross": "$1,515,341,399",
+      "year": 2015
+    },
+    {
+      "rank": 17,
+      "title": "Top Gun: Maverick",
+      "worldwide_gross": "$1,503,260,455",
+      "year": 2022
+    },
+    {
+      "rank": 18,
+      "title": "Avatar: Fire and Ash",
+      "worldwide_gross": "$1,485,999,890",
+      "year": 2025
+    },
+    {
+      "rank": 19,
+      "title": "Frozen 2",
+      "worldwide_gross": "$1,450,026,933",
+      "year": 2019
+    },
+    {
+      "rank": 20,
+      "title": "Barbie",
+      "worldwide_gross": "$1,447,138,421",
+      "year": 2023
+    },
+    {
+      "rank": 21,
+      "title": "Avengers: Age of Ultron",
+      "worldwide_gross": "$1,402,809,540",
+      "year": 2015
+    },
+    {
+      "rank": 22,
+      "title": "The Super Mario Bros. Movie",
+      "worldwide_gross": "$1,360,783,214",
+      "year": 2023
+    },
+    {
+      "rank": 23,
+      "title": "Black Panther",
+      "worldwide_gross": "$1,347,280,838",
+      "year": 2018
+    },
+    {
+      "rank": 24,
+      "title": "Harry Potter and the Deathly Hallows – Part 2",
+      "worldwide_gross": "$1,342,139,727",
+      "year": 2011
+    },
+    {
+      "rank": 25,
+      "title": "Deadpool & Wolverine",
+      "worldwide_gross": "$1,338,073,645",
+      "year": 2024
+    },
+    {
+      "rank": 26,
+      "title": "Star Wars: The Last Jedi",
+      "worldwide_gross": "$1,332,539,889",
+      "year": 2017
+    },
+    {
+      "rank": 27,
+      "title": "Jurassic World: Fallen Kingdom",
+      "worldwide_gross": "$1,308,476,166",
+      "year": 2018
+    },
+    {
+      "rank": 28,
+      "title": "Frozen",
+      "worldwide_gross": "$1,290,000,000",
+      "year": 2013
+    },
+    {
+      "rank": 29,
+      "title": "Beauty and the Beast",
+      "worldwide_gross": "$1,263,521,126",
+      "year": 2017
+    },
+    {
+      "rank": 30,
+      "title": "Incredibles 2",
+      "worldwide_gross": "$1,242,805,359",
+      "year": 2018
+    },
+    {
+      "rank": 31,
+      "title": "The Fate of the Furious",
+      "worldwide_gross": "$1,238,764,765",
+      "year": 2017
+    },
+    {
+      "rank": 32,
+      "title": "Iron Man 3",
+      "worldwide_gross": "$1,214,811,252",
+      "year": 2013
+    },
+    {
+      "rank": 33,
+      "title": "Minions",
+      "worldwide_gross": "$1,159,444,662",
+      "year": 2015
+    },
+    {
+      "rank": 34,
+      "title": "Captain America: Civil War",
+      "worldwide_gross": "$1,153,337,496",
+      "year": 2016
+    },
+    {
+      "rank": 35,
+      "title": "Toy Story 5",
+      "worldwide_gross": "$1,149,323,273",
+      "year": 2026
+    },
+    {
+      "rank": 36,
+      "title": "Aquaman",
+      "worldwide_gross": "$1,148,528,393",
+      "year": 2018
+    },
+    {
+      "rank": 37,
+      "title": "The Lord of the Rings: The Return of the King",
+      "worldwide_gross": "$1,147,997,407",
+      "year": 2003
+    },
+    {
+      "rank": 38,
+      "title": "Spider-Man: Far From Home",
+      "worldwide_gross": "$1,132,679,685",
+      "year": 2019
+    },
+    {
+      "rank": 39,
+      "title": "Captain Marvel",
+      "worldwide_gross": "$1,128,274,794",
+      "year": 2019
+    },
+    {
+      "rank": 40,
+      "title": "Transformers: Dark of the Moon",
+      "worldwide_gross": "$1,123,794,079",
+      "year": 2011
+    },
+    {
+      "rank": 41,
+      "title": "Skyfall",
+      "worldwide_gross": "$1,108,594,137",
+      "year": 2012
+    },
+    {
+      "rank": 42,
+      "title": "Transformers: Age of Extinction",
+      "worldwide_gross": "$1,104,054,072",
+      "year": 2014
+    },
+    {
+      "rank": 43,
+      "title": "The Dark Knight Rises",
+      "worldwide_gross": "$1,081,169,825",
+      "year": 2012
+    },
+    {
+      "rank": 44,
+      "title": "Joker",
+      "worldwide_gross": "$1,074,458,282",
+      "year": 2019
+    },
+    {
+      "rank": 45,
+      "title": "Star Wars: The Rise of Skywalker",
+      "worldwide_gross": "$1,074,144,248",
+      "year": 2019
+    },
+    {
+      "rank": 46,
+      "title": "Toy Story 4",
+      "worldwide_gross": "$1,073,394,593",
+      "year": 2019
+    },
+    {
+      "rank": 47,
+      "title": "Toy Story 3",
+      "worldwide_gross": "$1,066,970,811",
+      "year": 2010
+    },
+    {
+      "rank": 48,
+      "title": "Pirates of the Caribbean: Dead Man's Chest",
+      "worldwide_gross": "$1,066,185,783",
+      "year": 2006
+    },
+    {
+      "rank": 49,
+      "title": "Moana 2",
+      "worldwide_gross": "$1,059,242,164",
+      "year": 2024
+    },
+    {
+      "rank": 50,
+      "title": "Rogue One: A Star Wars Story",
+      "worldwide_gross": "$1,057,420,387",
+      "year": 2016
     }
   ]
 }

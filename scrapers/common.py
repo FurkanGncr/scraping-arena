@@ -25,8 +25,15 @@ load_dotenv(ROOT / ".env")
 USER_AGENT = "ScrapingArenaDemo/1.0 (university course demo; python-requests)"
 HEADERS = {"User-Agent": USER_AGENT}
 LIVE_URL = "https://en.wikipedia.org/wiki/List_of_highest-grossing_films"
-DEFAULT_PROMPT = "List the top 10 films with rank, title, worldwide gross and year"
-TOP_N = 10
+TOP_N_CHOICES = (10, 25, 50)
+TOP_N = int(os.getenv("TOP_N", "10"))           # default number of films
+
+
+def default_prompt(n: int = 10) -> str:
+    return f"List the top {n} films with rank, title, worldwide gross and year"
+
+
+DEFAULT_PROMPT = default_prompt(10)
 FIELDS = ["rank", "title", "worldwide_gross", "year"]
 MODES = {"live": "Live — Wikipedia", "v1": "Snapshot v1 (original)", "v2": "Snapshot v2 (redesigned)"}
 LOCAL_PORT = int(os.getenv("LOCAL_SNAPSHOT_PORT", "8765"))
@@ -284,9 +291,9 @@ def _title_key(t) -> str:
     return re.sub(r"[\W_]+", "", str(t or "").casefold())  # drop spaces/punctuation, keep all letters
 
 
-def compare_to_truth(rows: list[dict]) -> tuple[list[bool], int, int]:
-    """Row i is correct iff all four fields equal ground-truth row i. Returns (flags, correct, total)."""
-    truth = ground_truth()
+def compare_to_truth(rows: list[dict], n: int = 10) -> tuple[list[bool], int, int]:
+    """Row i is correct iff all four fields equal ground-truth row i (first n). Returns (flags, correct, total)."""
+    truth = ground_truth()[:n]
     flags = []
     for i, row in enumerate(rows[: len(truth)]):
         t = truth[i]
@@ -299,8 +306,8 @@ def compare_to_truth(rows: list[dict]) -> tuple[list[bool], int, int]:
     return flags, sum(flags), len(truth)
 
 
-def wrong_fields(row: dict, i: int) -> list[str]:
-    truth = ground_truth()
+def wrong_fields(row: dict, i: int, n: int = 10) -> list[str]:
+    truth = ground_truth()[:n]
     if i >= len(truth):
         return list(FIELDS)
     t = truth[i]
@@ -314,17 +321,17 @@ def wrong_fields(row: dict, i: int) -> list[str]:
 
 
 # ----------------------------------------------------------------------------- replay cache
-def _cache_file(mode: str, method: str) -> Path:
-    return CACHE_DIR / "replay" / f"{mode}__{method}.json"
+def _cache_file(mode: str, method: str, n: int = 10) -> Path:
+    return CACHE_DIR / "replay" / f"{mode}__{method}__top{n}.json"
 
 
-def save_replay(mode: str, method: str, url: str, res: ScrapeResult) -> None:
+def save_replay(mode: str, method: str, url: str, res: ScrapeResult, n: int = 10) -> None:
     """Keep the latest successful run. A failure is stored only if no success exists yet
     (so the 'classic breaks on v2' moment can be replayed, but a network blip never
     overwrites a good recording)."""
     if res.skipped:
         return
-    path = _cache_file(mode, method)
+    path = _cache_file(mode, method, n)
     if not res.ok and path.exists():
         try:
             if json.loads(path.read_text(encoding="utf-8"))["result"]["ok"]:
@@ -332,13 +339,13 @@ def save_replay(mode: str, method: str, url: str, res: ScrapeResult) -> None:
         except (ValueError, KeyError):
             pass
     path.parent.mkdir(parents=True, exist_ok=True)
-    payload = {"mode": mode, "method": method, "url": url,
+    payload = {"mode": mode, "method": method, "url": url, "top_n": n,
                "recorded_at": time.strftime("%Y-%m-%d %H:%M:%S"), "result": res.to_dict()}
     path.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
 
 
-def load_replay(mode: str, method: str) -> tuple[ScrapeResult, dict] | None:
-    path = _cache_file(mode, method)
+def load_replay(mode: str, method: str, n: int = 10) -> tuple[ScrapeResult, dict] | None:
+    path = _cache_file(mode, method, n)
     if not path.exists():
         return None
     payload = json.loads(path.read_text(encoding="utf-8"))
