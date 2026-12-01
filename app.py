@@ -73,7 +73,12 @@ with st.sidebar:
         if ss.get("prompt") in (None, default_prompt(ss.get("_prompt_n") or TOP_N)):
             ss["prompt"] = default_prompt(top_n)
         ss["_prompt_n"] = top_n
-    prompt = st.text_area("Prompt (LLM methods)", key="prompt", height=90)
+    prompt = st.text_area(
+        "Prompt (LLM methods only)", key="prompt", height=110,
+        help="Only ScrapeGraphAI and Firecrawl read the prompt — Classic and Scrapling use fixed "
+             "selectors and always return the top N rows.\n\nOn the big live page, name the table and "
+             "the column, e.g.: From the main 'Highest-grossing films' ranking table only, list the films "
+             "whose worldwide gross is above $1,500,000,000, in rank order.")
 
     st.header("Status")
     keys = key_status()
@@ -147,6 +152,14 @@ def render_result(box, key: str, res: ScrapeResult | None, meta: dict | None) ->
             flags = []
             st.markdown('<div class="acc na">Ground truth: n/a (live data)</div>', unsafe_allow_html=True)
 
+        if key not in LLM_METHODS and prompt.strip() != default_prompt(top_n):
+            st.markdown('<div class="skipmsg">Prompt not used — fixed selectors always return the '
+                        f'top {top_n} rows.</div>', unsafe_allow_html=True)
+        titles = [r["title"] for r in res.rows]
+        if len(titles) != len(set(titles)):
+            st.markdown(f'<div class="err">⚠ {len(titles) - len(set(titles))} duplicate title(s) — the LLM '
+                        'mixed rows from several tables on the page. Name the table in the prompt.</div>',
+                        unsafe_allow_html=True)
         if res.error:
             st.markdown(f'<div class="err">{html.escape(res.error)}</div>', unsafe_allow_html=True)
 

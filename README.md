@@ -137,6 +137,20 @@ Arayüzde:
 
 > **Tablo notu:** Sonuç tablosu `st.dataframe` yerine `st.table` ile çiziliyor. `st.dataframe` hücre içeriğini sarmadığı için dörtlü sütun düzeninde, projeksiyon genişliğinde gross ve yıl sütunlarını kesiyordu. `st.table` uzun başlıkları satır kaydırarak sığdırıyor ve Styler ile yanlış hücreleri vurgulayabiliyor.
 
+### Prompt neyi değiştirir?
+
+Prompt'u **yalnızca ScrapeGraphAI ve Firecrawl** okur. Classic ve Scrapling sabit selector'larla çalıştığı için her zaman ilk N satırı döndürür; prompt değiştiğinde sütunlarında "Prompt not used" notu görünür. Örneğin "1,5 milyar üzeri filmler" sorusunun doğru cevabı 17 filmdir.
+
+Ölçülen sonuçlar (2026-12-01):
+
+| Prompt | Sayfa | ScrapeGraphAI | Firecrawl |
+|---|---|---|---|
+| "Fiyatı 1.5B üzeri olan filmleri sırasıyla listele" | v1 snapshot | 17 ✓ | — |
+| aynı | live (2,2 MB, 89 tablo) | **60** (tekrarlı, başka tablolardan karışık) | **25** (8 yanlış) |
+| "From the main 'Highest-grossing films' ranking table only, list the films whose worldwide gross is above $1,500,000,000, in rank order…" | live | 17 ✓ | 17 ✓ |
+
+Ders: Büyük sayfada LLM'e **hangi tabloyu ve hangi sütunu** kastettiğinizi söyleyin. ScrapeGraphAI sayfayı parçalara bölüp her parçaya ayrı soruyor ve cevapları birleştiriyor; tablo belirtilmezse başka tablolardaki filmler de listeye giriyor. Uygulama, LLM çıktısında tekrarlanan film adı görürse sütunda uyarı gösterir. Özel prompt'ta ground truth karşılaştırması yapılmaz.
+
 ### 10 yerine 50 film
 
 Sidebar → **Films to scrape: 50**. Ölçümler (2026-12-01, `python check_all.py --top 50`):
