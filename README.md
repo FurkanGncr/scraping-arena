@@ -161,7 +161,7 @@ Sidebar → **Films to scrape: 50**. Ölçümler (2026-12-01, `python check_all.
 | Classic | 50 satır · ~1 sn | 50/50 | ✗ (beklenen) | |
 | Scrapling | 50 satır · <1 sn | 50/50 | 50/50 (adaptive) | |
 | ScrapeGraphAI | 50 satır · ~67 sn | 50/50 · ~35 sn | 50/50 · ~37 sn | live ≈ 141k token ≈ $0.01–0.02 |
-| Firecrawl | 50 satır · ~36 sn | — | — | 5 kredi; v1/v2 Pages bekliyor |
+| Firecrawl | 50 satır · ~36 sn | — | — | 5 kredi; v1/v2 50'lik testte ölçülmedi (10'lukta 10/10) |
 
 Live modda dört yöntem 50/50 aynı satırları döndürdü. Maliyeti çıkan film sayısı değil, sayfanın uzunluğu belirlediği için 10 ile 50 arasında maliyet neredeyse aynı. LLM'ler ise 50 satır yazmak zorunda olduğu için belirgin şekilde yavaşlıyor. Projeksiyonda 50 satırlık tablolar uzun bir kaydırma gerektirdiğinden sahnede 10 önerilir; 50'yi "ölçeklenince ne oluyor" sorusuna cevap olarak gösterebilirsiniz.
 
@@ -190,7 +190,9 @@ python check_all.py --top 50          # 10 yerine 50 film
 
 Firecrawl bulutta çalıştığı için `localhost`'a erişemez. Bu yüzden v1/v2 sayfaları herkese açık bir URL'de olmalı. Sayfalar `docs/` altında hazır: `docs/index.html`, `docs/v1/index.html`, `docs/v2/index.html`, `docs/.nojekyll`.
 
-Repo `FurkanGncr/scraping-arena` herkese açık (public). Pages'i açmak için (repo sahibi yapar):
+**Durum (2026-12-03): yayında.** https://furkangncr.github.io/scraping-arena/ — [v1](https://furkangncr.github.io/scraping-arena/v1/) · [v2](https://furkangncr.github.io/scraping-arena/v2/). Bu adreslerle `python check_all.py` sonucu 12/12 beklendiği gibi: Firecrawl v1 ve v2'de 10/10 (her biri 5 kredi), Scrapling v2'de adaptive ile 10/10.
+
+Yeniden kurmak gerekirse (repo `FurkanGncr/scraping-arena` public; Pages'i repo sahibi açar):
 
 1. GitHub → repo → **Settings → Pages**
 2. **Source:** *Deploy from a branch* → Branch: `main`, klasör: `/docs` → **Save**

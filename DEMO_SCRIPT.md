@@ -96,7 +96,7 @@
 
 **Ters giderse:**
 - Scrapling v2'de "no saved fingerprint" derse hafıza boş demektir: **Snapshot v1 → Scrapling → Run**, sonra tekrar v2. Bunu da anlatın: "Önce öğrenmesi gerekiyor, işte öğreniyor."
-- Pages açılmıyorsa: sidebar'daki URL'yi silin. Boş bırakınca yerel sunucuya döner. Firecrawl "public URL gerekli" der, diğer üç yöntem çalışır. Ya da **Replay mode**.
+- Pages açılmıyorsa en hızlı çözüm **Replay mode**. Yerel sayfalara geçmek isterseniz: `.env` içinde `SNAPSHOT_BASE_URL` satırını `#` ile kapatın, uygulamayı yeniden başlatın, önce **v1 → Scrapling → Run** (yerel sunucu farklı bir alan adı olduğu için Scrapling'in yeniden öğrenmesi gerekir), sonra v2. Firecrawl "public URL gerekli" der, diğer üç yöntem çalışır.
 
 ---
 
